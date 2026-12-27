@@ -196,6 +196,25 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
 .thumb { overflow: hidden; }
 .thumb svg { display: block; width: 100%; max-height: 64svh; background: #171a1e; }
 
+/* Catalog items: number, title and tabs */
+.serial { font: 400 20px/32px var(--mono); color: var(--orange); }
+.shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 24px;
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 24px;
+}
+.shell .serial { align-self: start; }
+.shell h1 { font-size: 24px; line-height: 32px; }
+.shell p { font-size: 16px; line-height: 24px; color: #c9cfd6; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 4px; background: var(--iron); font: 700 16px/24px var(--head); text-align: center; }
+.tabs a { min-width: 120px; padding: 12px 20px; border-radius: 4px; text-decoration: none; }
+.tabs a:hover { text-decoration: none; background: var(--blueprint); }
+.tabs a[aria-current] { background: var(--orange); color: var(--charcoal); }
+
 .message { display: grid; gap: 32px; justify-items: start; align-content: center; min-height: 60svh; padding: 48px var(--gutter); }
 .stage-loading { min-height: 80svh; }
 #main { outline: none; }
@@ -225,6 +244,8 @@ footer a { font: 600 16px/24px var(--head); padding: 10px 0; text-decoration-col
   .catalog a { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
   .catalog a > div:last-child { padding: 24px; }
   .points { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-inline: 16px; }
+  .shell .tabs { margin-top: 12px; }
   footer { padding-block: 80px; }
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { ExperienceProps } from "..";
 import { animals } from '../../lib/animals.js';
 import { mountSpace } from './space.js';
 import './matrix.css';
@@ -12,7 +13,7 @@ const KEY = ([['cat', 'kitten', '#FF6B00'], ['hen', 'chick', '#FFFFFF']] as cons
       <g transform="translate(200 0) scale(1.4)">${animals[to]}</g>
     </g>`).join('');
 
-export default function MatrixExperience() {
+export default function MatrixExperience(_: ExperienceProps) {
   const svg = useRef<SVGSVGElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const reset = useRef<HTMLButtonElement>(null);
