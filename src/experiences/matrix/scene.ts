@@ -14,6 +14,8 @@ export type Scene = {
   view: View;
   /** Half the width of the window, in grid units. */
   range: number;
+  /** How far the celebration of an arrival has run, from 0 to 1. */
+  cheer?: number;
 };
 
 const LINE = '#5C6673';
@@ -152,9 +154,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: number, scene: Sc
   }
 
   const warp = pack.upright ? upright(matrix) : matrix;
+  const cheer = scene.cheer ?? 1;
   const place = (character: Character, p: Point) => {
     const q = at(apply(matrix, p));
-    drawCharacter(ctx, character, q.x, q.y, k, warp);
+    // Everyone jumps for joy, starting beside the centre and spreading outwards.
+    const t = Math.min(1, Math.max(0, cheer * 1.6 - Math.hypot(p.x, p.y) * 0.2));
+    const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 26 * k;
+    drawCharacter(ctx, character, q.x, q.y - hop, k, warp);
   };
 
   // The residents step aside for numbers and for the visitor's own drawing.
@@ -215,6 +221,22 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: number, scene: Sc
     const reach = distance - (edge + 5) / 80;
     if (reach > 0.12) drawArrow(ctx, origin, at({ x: (tip.x / distance) * reach, y: (tip.y / distance) * reach }), colour, 5 * k);
   }
+  if (cheer < 1) {
+    // Rings spread from both homes.
+    const fade = 1 - cheer;
+    ctx.lineWidth = 8 * k * fade;
+    for (const { p, colour } of homes) {
+      ctx.strokeStyle = colour;
+      for (const delay of [0, 0.18]) {
+        const r = Math.max(0, cheer - delay);
+        if (!r) continue;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (30 + 110 * Math.sqrt(r)) * k, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+    }
+  }
+
   if (!busy) place(pack.centre, { x: 0, y: 0 });
   for (const { character, p } of leads) place(character, p);
 

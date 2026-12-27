@@ -3,7 +3,7 @@
 import { CHARCOAL, ORANGE, WHITE } from './characters';
 import { det, format, type Point } from './math';
 import { MONO, drawArrow, drawCharacter, drawScene, type View } from './scene';
-import { current, viewFor, type State } from './store';
+import { cheerInLoop, current, viewFor, type State } from './store';
 
 export type Format = {
   id: 'post' | 'reel';
@@ -64,7 +64,7 @@ function brackets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
 
 /** Draws one frame of the video at a moment in the loop, from 0 to 1. */
 export function drawFrame(ctx: CanvasRenderingContext2D, { width, height, layout }: Format, state: State, view: View, time: number, brand: Brand) {
-  const matrix = current({ ...state, time });
+  const matrix = current({ ...state, free: null, time });
   const middle = width / 2;
   const { header, top, size, logo } = layout;
   ctx.fillStyle = CHARCOAL;
@@ -107,7 +107,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, { width, height, layout
   ctx.beginPath();
   ctx.roundRect(0, 0, size, size, 16);
   ctx.clip();
-  drawScene(ctx, size, { ...state, drawing: false, matrix, view, range: viewFor(state.target) });
+  drawScene(ctx, size, { ...state, drawing: false, matrix, view, range: viewFor(state.target), cheer: view === 'feel' ? cheerInLoop(time) : 1 });
   // The guide's watermark: the emblem in a corner at 15 to 20% opacity.
   ctx.globalAlpha = 0.18;
   const mark = 92;

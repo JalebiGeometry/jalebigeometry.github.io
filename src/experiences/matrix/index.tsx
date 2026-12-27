@@ -7,7 +7,7 @@ import { IDENTITY, type Matrix } from './math';
 import { Numbers } from './Numbers';
 import type { View } from './scene';
 import { Stage } from './Stage';
-import { createStore, isIdentity, progress, timeAt, useValue, type State, type Store } from './store';
+import { createStore, progress, same, timeAt, useValue, type State, type Store } from './store';
 import './matrix.css';
 
 const DIAGONAL = Math.SQRT2;
@@ -20,7 +20,6 @@ const moves: { name: string; matrix: Matrix }[] = [
   { name: 'Shrink', matrix: { a: 0.5, b: 0, c: 0, d: 0.5 } },
   { name: 'Flatten', matrix: { a: 1, b: 1, c: -1, d: -1 } },
 ];
-const same = (m: Matrix, n: Matrix) => Math.hypot(m.a - n.a, m.b - n.b, m.c - n.c, m.d - n.d) < 0.01;
 
 function Tool({ label, pressed, onClick, disabled, children, className = '' }: {
   label: string; pressed?: boolean; onClick(): void; disabled?: boolean; children: ReactNode; className?: string;
@@ -35,11 +34,12 @@ function Tool({ label, pressed, onClick, disabled, children, className = '' }: {
 function Transport({ store }: { store: Store }) {
   const playing = useValue(store, (s) => s.playing);
   const slow = useValue(store, (s) => s.slow);
-  const time = useValue(store, (s) => s.time);
+  // While someone drags space by hand it is not on the loop, so the slider waits at the start.
+  const amount = useValue(store, (s) => (s.free ? 0 : progress(s.time)));
   const target = useValue(store, (s) => s.target);
   return (
     <div className="mx-transport">
-      <Tool className="mx-play" label={playing ? 'Pause' : 'Play'} onClick={() => store.set({ playing: !playing, drawing: false })}>
+      <Tool className="mx-play" label={playing ? 'Pause' : 'Play'} onClick={() => store.set({ playing: !playing, stopAt: null, free: null, drawing: false })}>
         <Glyph name={playing ? 'pause' : 'play'} />
       </Tool>
       <span className="mx-end"><GridIcon matrix={IDENTITY} fit /></span>
@@ -48,10 +48,10 @@ function Transport({ store }: { store: Store }) {
         type="range"
         min="0"
         max="1000"
-        value={Math.round(progress(time) * 1000)}
-        onChange={(e) => store.set({ time: timeAt(+e.target.value / 1000), playing: false })}
+        value={Math.round(amount * 1000)}
+        onChange={(e) => store.set({ time: timeAt(+e.target.value / 1000), free: null, playing: false })}
         aria-label="How far space has moved"
-        aria-valuetext={`${Math.round(progress(time) * 100)}%`}
+        aria-valuetext={`${Math.round(amount * 100)}%`}
       />
       <span className="mx-end"><GridIcon matrix={target} fit /></span>
       <Tool label="Slow motion" pressed={slow} onClick={() => store.set({ slow: !slow })}><Glyph name="slow" /></Tool>
@@ -84,14 +84,26 @@ export default function MatrixExperience() {
   const pack = useValue(store, (s) => s.pack);
   const target = useValue(store, (s) => s.target);
   const drawing = useValue(store, (s) => s.drawing);
+  const rested = useValue(store, (s) => !s.free && s.time === 0);
+  const met = useValue(store, (s) => s.met);
   const hasDrawing = useValue(store, (s) => s.strokes.length > 0);
 
-  const show = (next: View) =>
+  // Once a move is solved by hand, point to the next one that is not.
+  const next = met.some((m) => same(m, target)) ? moves.findIndex(({ matrix }) => !met.some((m) => same(m, matrix))) : -1;
+  const choose = (matrix: Matrix) => store.set({
+    target: matrix, free: null, time: 0, drawing: false,
+    // In the first view the visitor makes the move. In the second they watch it.
+    playing: view === 'numbers', stopAt: null,
+  });
+
+  const show = (to: View) => {
+    store.set({ free: null });
     setParams((p) => {
-      if (next === 'numbers') p.set('view', next);
+      if (to === 'numbers') p.set('view', to);
       else p.delete('view');
       return p;
     }, { replace: true, preventScrollReset: true });
+  };
 
   return (
     <section className="mx">
@@ -115,12 +127,22 @@ export default function MatrixExperience() {
         {view === 'numbers' ? <Numbers store={store} /> : <PictureMatrix store={store} />}
 
         <div className="mx-moves" role="group" aria-label="Ready-made moves">
-          {moves.map(({ name, matrix }) => (
-            <Tool key={name} label={name} pressed={same(target, matrix)} onClick={() => store.set({ target: matrix, time: 0, playing: true, drawing: false })}>
-              <GridIcon matrix={matrix} />
-            </Tool>
-          ))}
-          <Tool label="Put space back" disabled={isIdentity(target)} onClick={() => store.set({ target: IDENTITY, time: 0, playing: false })}>
+          {moves.map(({ name, matrix }, i) => {
+            const done = view === 'feel' && met.some((m) => same(m, matrix));
+            return (
+              <Tool
+                key={name}
+                label={done ? `${name}, done` : name}
+                className={`${done ? 'mx-done' : ''} ${view === 'feel' && i === next ? 'mx-next' : ''}`}
+                pressed={same(target, matrix)}
+                onClick={() => choose(matrix)}
+              >
+                <GridIcon matrix={matrix} />
+              </Tool>
+            );
+          })}
+          <Tool label="Put space back" disabled={rested && (view === 'feel' || same(target, IDENTITY))}
+            onClick={() => store.set({ target: view === 'feel' ? target : IDENTITY, free: null, time: 0, playing: false })}>
             <Glyph name="reset" />
           </Tool>
         </div>
@@ -131,7 +153,7 @@ export default function MatrixExperience() {
               <CharacterIcon character={p.x} />
             </Tool>
           ))}
-          <Tool label="Draw your own" pressed={drawing} onClick={() => store.set(drawing ? { drawing: false, time: 0, playing: hasDrawing } : { drawing: true, time: 0, playing: false })}>
+          <Tool label="Draw your own" pressed={drawing} onClick={() => store.set(drawing ? { drawing: false, time: 0, playing: hasDrawing } : { drawing: true, free: null, time: 0, playing: false })}>
             <Glyph name="pencil" />
           </Tool>
           <Tool label="Erase the drawing" disabled={!hasDrawing} onClick={() => store.set({ strokes: [] })}><Glyph name="erase" /></Tool>

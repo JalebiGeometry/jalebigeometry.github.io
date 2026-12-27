@@ -1,14 +1,25 @@
 import { useSyncExternalStore } from 'react';
 import { packs, type Pack } from './characters';
-import { IDENTITY, between, type Matrix, type Point } from './math';
+import { between, type Matrix, type Point } from './math';
 
 export type State = {
   /** Where the two unit vectors end up. */
   target: Matrix;
+  /**
+   * Where the visitor has dragged space in the first view, on the way to the target.
+   * Null while space follows the loop.
+   */
+  free: Matrix | null;
   /** Position in the loop, from 0 to 1. */
   time: number;
   playing: boolean;
   slow: boolean;
+  /** The moment in the loop at which playing ends, or null to keep going round. */
+  stopAt: number | null;
+  /** When both unit vectors were last brought home, on the performance clock. */
+  metAt: number;
+  /** Targets the visitor has reached by hand. */
+  met: Matrix[];
   pack: Pack;
   /** The visitor's own drawing, in the coordinates of untouched space. */
   strokes: Point[][];
@@ -36,7 +47,19 @@ export const timeAt = (amount: number) => {
   return OUT[0] + t * (OUT[1] - OUT[0]);
 };
 
-export const current = (s: State) => between(s.target, progress(s.time));
+export const current = (s: State) => s.free ?? between(s.target, progress(s.time));
+
+export const same = (m: Matrix, n: Matrix) => Math.hypot(m.a - n.a, m.b - n.b, m.c - n.c, m.d - n.d) < 0.01;
+
+/** A moment in the loop at which space has fully arrived. */
+export const ARRIVED = 0.6;
+
+const CHEER_SECONDS = 1.1;
+const clamp = (t: number) => Math.min(1, Math.max(0, t));
+/** How far the celebration has run, from 0 to 1, for an arrival by hand and for one in the loop. */
+export const cheerSince = (metAt: number, now: number) => clamp((now - metAt) / 1000 / CHEER_SECONDS);
+export const cheerInLoop = (time: number) =>
+  time < OUT[1] || time > BACK[0] ? 1 : clamp(((time - OUT[1]) * LOOP_SECONDS) / CHEER_SECONDS);
 
 /** Half the width of the window onto space, in grid units, that shows where everything goes. */
 export const viewFor = ({ a, b, c, d }: Matrix) =>
@@ -51,9 +74,13 @@ export type Store = {
 export function createStore(playing: boolean): Store {
   let state: State = {
     target: { a: 0, b: 2, c: -2, d: 0 },
+    free: null,
     time: 0,
     playing,
     slow: false,
+    stopAt: 1, // once round, as an introduction
+    metAt: -Infinity,
+    met: [],
     pack: packs[0],
     strokes: [],
     drawing: false,
@@ -77,6 +104,3 @@ export function createStore(playing: boolean): Store {
 /** Subscribes to one value. The selector must return the same reference until that value changes. */
 export const useValue = <T,>(store: Store, select: (s: State) => T) =>
   useSyncExternalStore(store.subscribe, () => select(store.get()));
-
-export const isIdentity = (m: Matrix) =>
-  (Object.keys(IDENTITY) as (keyof Matrix)[]).every((k) => Math.abs(m[k] - IDENTITY[k]) < 1e-6);

@@ -62,6 +62,12 @@
 .mx-tool:hover { border-color: var(--blueprint); }
 .mx-tool[aria-pressed="true"] { border-color: var(--orange); }
 .mx-tool:disabled { opacity: .35; cursor: default; border-color: transparent; }
+/* A move the visitor has made by hand, and the next one to try */
+.mx-done { position: relative; }
+.mx-done::after { content: ""; position: absolute; right: 6px; top: 6px; width: 10px; height: 12px; background: var(--orange); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.mx-next { border-color: var(--white); animation: mx-beckon 1s ease-in-out infinite alternate; }
+@keyframes mx-beckon { to { border-color: var(--blueprint); } }
+
 .mx-play { background: var(--orange); color: var(--charcoal); }
 .mx-play:hover { background: var(--white); border-color: var(--white); }
 .mx-icon-grid { stroke: #8b95a1; stroke-width: 1.2; }
@@ -157,6 +163,12 @@
 .mx-formats button { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border: 2px solid var(--blueprint); border-radius: 4px; background: none; color: var(--white); font: 400 14px/24px var(--body); cursor: pointer; white-space: nowrap; }
 .mx-formats button[aria-pressed="true"] { border-color: var(--orange); }
 .mx-formats span { height: 28px; border: 2px solid currentColor; border-radius: 2px; }
+
+/* While space rests, the two characters invite a hand. */
+.mx-invite .mx-handle-x, .mx-invite .mx-handle-y { animation: mx-invite 1.8s ease-out infinite; }
+.mx-invite .mx-handle-y { animation-delay: .9s; }
+@keyframes mx-invite { from { box-shadow: 0 0 0 0 rgb(255 255 255 / .6); } 70%, to { box-shadow: 0 0 0 16px rgb(255 255 255 / 0); } }
+@media (prefers-reduced-motion: reduce) { .mx-invite .mx-handle, .mx-next { animation: none; } }
 
 @media (max-width: 900px) {
   .mx { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-inline: 16px; }

@@ -1,12 +1,12 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { apply, invert, type Matrix, type Point } from './math';
+import { IDENTITY, apply, invert, type Matrix, type Point } from './math';
 import { drawScene, type View } from './scene';
-import { LOOP_SECONDS, current, useValue, viewFor, type Store } from './store';
+import { ARRIVED, LOOP_SECONDS, cheerInLoop, cheerSince, current, same, useValue, viewFor, type Store } from './store';
 
 type HandleId = 'yHome' | 'xHome' | 'y' | 'x' | 'probe';
 const LIMIT = 5;
-/** A moment in the loop at which space has fully arrived. */
-const ARRIVED = 0.5;
+/** How close to home, in grid units, a unit vector is pulled in. */
+const PULL = 0.2;
 
 const clamp = (v: number, limit: number) => Math.min(limit, Math.max(-limit, v));
 /** Settles onto a nearby whole number. */
@@ -22,6 +22,7 @@ export function Stage({ store, view }: { store: Store; view: View }) {
   const grab = useRef<{ id: HandleId; dx: number; dy: number } | null>(null);
   const drawing = useValue(store, (s) => s.drawing);
   const names = useValue(store, (s) => s.pack.names);
+  const waiting = useValue(store, (s) => !s.playing && !s.free && s.time === 0 && !same(s.target, IDENTITY));
 
   useEffect(() => {
     const el = canvas.current!;
@@ -29,13 +30,15 @@ export function Stage({ store, view }: { store: Store; view: View }) {
     let size = 0;
     let raf = 0;
     let last = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const frame = (now: number) => {
       raf = 0;
       const passed = last ? Math.min(50, now - last) : 0;
       let s = store.get();
       if (s.playing) {
-        store.set({ time: (s.time + passed / 1000 / LOOP_SECONDS / (s.slow ? 4 : 1)) % 1 });
+        const time = s.time + passed / 1000 / LOOP_SECONDS / (s.slow ? 4 : 1);
+        store.set(s.stopAt !== null && time >= s.stopAt ? { time: s.stopAt % 1, playing: false, stopAt: null } : { time: time % 1 });
         s = store.get();
       }
       // The window widens when something lands outside it, but not under a moving finger.
@@ -45,9 +48,10 @@ export function Stage({ store, view }: { store: Store; view: View }) {
       else if (!grab.current) range.current = wanted;
 
       const matrix = current(s);
+      const cheer = view === 'numbers' || calm ? 1 : s.playing ? cheerInLoop(s.time) : cheerSince(s.metAt, now);
       if (size) {
         ctx.setTransform(el.width / size, 0, 0, el.width / size, 0, 0);
-        drawScene(ctx, size, { ...s, matrix, view, range: range.current });
+        drawScene(ctx, size, { ...s, matrix, view, range: range.current, cheer });
         const spots: Record<HandleId, Point> = {
           x: { x: matrix.a, y: matrix.b },
           y: { x: matrix.c, y: matrix.d },
@@ -61,8 +65,9 @@ export function Stage({ store, view }: { store: Store; view: View }) {
           if (handle) handle.style.transform = `translate(${size / 2 + p.x * unit}px, ${size / 2 - p.y * unit}px) translate(-50%, -50%)`;
         }
       }
-      last = s.playing || zooming ? now : 0;
-      if (s.playing || zooming) request();
+      const moving = s.playing || zooming || cheer < 1;
+      last = moving ? now : 0;
+      if (moving) request();
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -108,8 +113,17 @@ export function Stage({ store, view }: { store: Store; view: View }) {
     }
     const p = { x: clamp(to.x, limit), y: clamp(to.y, limit) };
     const change = id === 'x' || id === 'xHome' ? withX : withY;
-    if (id === 'x' || id === 'y') {
-      // Moving a unit vector takes all of space with it, straight away.
+    if ((id === 'x' || id === 'y') && view === 'feel') {
+      // Space follows the visitor's hand, while the places to reach stay where they are.
+      const home = id === 'x' ? { x: s.target.a, y: s.target.b } : { x: s.target.c, y: s.target.d };
+      const near = Math.hypot(home.x - p.x, home.y - p.y) < PULL;
+      const free = change(current(s), near ? home : p);
+      if (!same(free, s.target)) return store.set({ free, playing: false });
+      if (!s.free) return; // already there
+      grab.current = null; // let go, so that a trembling hand does not pull them apart again
+      store.set({ free: null, time: ARRIVED, playing: false, metAt: performance.now(), met: [...s.met.filter((m) => !same(m, s.target)), s.target] });
+    } else if (id === 'x' || id === 'y') {
+      // Moving a unit vector takes all of space with it, and becomes the new matrix.
       store.set({ target: change(current(s), p), time: ARRIVED, playing: false });
     } else {
       store.set({ target: change(s.target, p) });
@@ -137,7 +151,7 @@ export function Stage({ store, view }: { store: Store; view: View }) {
       store.set({ probe: { x: snap(probe.x), y: snap(probe.y) } });
     } else {
       const p = position(id);
-      move(id, { x: snap(p.x), y: snap(p.y) }, LIMIT);
+      if (view === 'numbers' || id === 'xHome' || id === 'yHome') move(id, { x: snap(p.x), y: snap(p.y) }, LIMIT);
     }
     grab.current = null;
     store.set({}); // lets the window settle
@@ -173,7 +187,7 @@ export function Stage({ store, view }: { store: Store; view: View }) {
   const ids: HandleId[] = view === 'numbers' ? ['yHome', 'xHome', 'y', 'x', 'probe'] : ['yHome', 'xHome', 'y', 'x'];
 
   return (
-    <div className="mx-stage">
+    <div className={`mx-stage ${view === 'feel' && waiting ? 'mx-invite' : ''}`}>
       <canvas
         ref={canvas}
         className={drawing ? 'mx-drawing' : undefined}

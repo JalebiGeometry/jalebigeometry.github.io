@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apply, between, det, eigen, format, type Matrix } from './math';
-import { progress, useValue, type Store } from './store';
+import { ARRIVED, progress, timeAt, useValue, type Store } from './store';
 
 const LIMIT = 5;
 
@@ -54,7 +54,12 @@ export function Numbers({ store }: { store: Store }) {
   const now = between(target, useValue(store, (s) => progress(s.time)));
   const landed = apply(now, probe);
   const e = eigen(target);
-  const set = (key: keyof Matrix) => (v: number) => store.set({ target: { ...target, [key]: v } });
+  const set = (key: keyof Matrix) => (v: number) => {
+    // Space goes to the new matrix and waits there, or changes at once if it has already arrived.
+    const { time } = store.get();
+    const waiting = progress(time) === 1;
+    store.set({ target: { ...target, [key]: v }, time: waiting ? ARRIVED : timeAt(progress(time)), playing: !waiting, stopAt: waiting ? null : ARRIVED });
+  };
 
   return (
     <div className="mx-numbers">
