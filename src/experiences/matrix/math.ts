@@ -120,5 +120,5 @@ export function warpFor(m: Matrix, least: number, slim: number, most: number): M
   return mirrored ? multiply(turned, FLIP) : turned;
 }
 
-/** One decimal at most, with a real minus sign and no "−0". */
-export const format = (value: number) => String(Number(value.toFixed(1)) || 0).replace('-', '−');
+/** Two decimals at most, with a real minus sign and no "−0". */
+export const format = (value: number) => String(Number(value.toFixed(2)) || 0).replace('-', '−');

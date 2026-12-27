@@ -126,8 +126,9 @@ const eye = nested('M-22 0Q0-24 22 0Q0 24-22 0Z', ellipse(0, 0, 6));
 export type Resident = { name: string; art: Character; size?: number };
 
 export type Pack = {
-  id: 'animals' | 'shapes';
-  label: string;
+  id: 'animals' | 'shapes'; // also the key of its name in src/i18n
+  /** What the address says for it. */
+  mode: 'animal' | 'shape';
   /**
    * Five rows from the top. The two unit vectors stand to the right of and above
    * the centre, which never moves. Everyone is different, so that a visitor can
@@ -145,7 +146,7 @@ const small = (name: string, art: Character): Resident => ({ name, art, size: 0.
 export const packs: Pack[] = [
   {
     id: 'animals',
-    label: 'Animals',
+    mode: 'animal',
     grid: [
       [...named({ Frog: frog, Mouse: mouse }), small('Kitten', kitten), ...named({ Koala: koala, Fox: fox })],
       named({ Pig: pig, Owl: owl, Hen: hen, Dog: dog, Panda: panda }),
@@ -157,7 +158,7 @@ export const packs: Pack[] = [
   },
   {
     id: 'shapes',
-    label: 'Shapes',
+    mode: 'shape',
     grid: [
       [...named({ Star: star, Circle: circle }), small('Small square', outline(SQUARE, 'orange')), ...named({ Heart: heart, Diamond: diamond })],
       named({ Hexagon: hexagon, Arrow: arrow, Triangle: solid(TRIANGLE, 'second'), Cross: cross, Moon: moon }),

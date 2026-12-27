@@ -1,4 +1,6 @@
-// The colours of space, for the site (dark) and for videos (dark or light).
+// The colours of space, on the site and in videos.
+
+import type { ThemeName } from '../../lib/settings';
 
 /** What a colour in a drawing is for. */
 export type Tone =
@@ -23,7 +25,7 @@ export type Theme = {
   lockup: string; // the logo file for this background
 };
 
-export type ThemeName = 'dark' | 'light';
+export type { ThemeName };
 
 const ORANGE = '#FF6B00';
 const WHITE = '#FFFFFF';

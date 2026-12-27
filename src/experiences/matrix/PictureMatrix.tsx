@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../../i18n';
 import { residentAt } from './characters';
 import { Glyph, ResidentIcon } from './icons';
-import type { Point } from './math';
+import { format, type Point } from './math';
 import { useValue, type Store } from './store';
 
 const columns = [
-  { id: 'x', stands: { x: 1, y: 0 } },
-  { id: 'y', stands: { x: 0, y: 1 } },
+  { id: 'x', name: 'xVector', stands: { x: 1, y: 0 } },
+  { id: 'y', name: 'yVector', stands: { x: 0, y: 1 } },
 ] as const;
 type Column = (typeof columns)[number]['id'];
+
+/** A place in space, said the same way in every language. */
+const say = ({ x, y }: Point) => `(${format(x)}, ${format(y)})`;
 
 const steps = [-2, -1, 0, 1, 2];
 
@@ -45,12 +49,10 @@ export function PictureMatrix({ store }: { store: Store }) {
     close(column);
   };
 
-  const mover = open && residentAt(pack, columns.find(({ id }) => id === open)!.stands);
-
   return (
     <div className="mx-picture-wrap" ref={root} onKeyDown={(e) => { if (e.key === 'Escape' && open) close(open); }}>
-      <div className="mx-picture" role="group" aria-label="Matrix">
-        {columns.map(({ id, stands }) => {
+      <div className="mx-picture" role="group" aria-label={t.matrixPlay}>
+        {columns.map(({ id, name, stands }) => {
           const from = residentAt(pack, stands);
           const to = residentAt(pack, goes[id]);
           return (
@@ -62,7 +64,7 @@ export function PictureMatrix({ store }: { store: Store }) {
                 type="button"
                 className="mx-choice"
                 aria-expanded={open === id}
-                aria-label={`${from.name} goes to: ${to.name}. Change`}
+                aria-label={`${t[name]} → ${say(goes[id])}`}
                 onClick={() => {
                   // Space goes back to rest, so that the choices match what is on show.
                   if (open !== id) store.set({ time: 0, playing: false });
@@ -77,8 +79,8 @@ export function PictureMatrix({ store }: { store: Store }) {
         })}
       </div>
 
-      {open && mover && (
-        <div ref={picker} className={`mx-picker mx-column-${open}`} role="group" aria-label={`Where the ${mover.name.toLowerCase()} goes`}>
+      {open && (
+        <div ref={picker} className={`mx-picker mx-column-${open}`} role="group" aria-label={t[open === 'x' ? 'xVector' : 'yVector']}>
           {steps.toReversed().flatMap((y) => steps.map((x) => {
             const resident = residentAt(pack, { x, y });
             return (
@@ -86,7 +88,7 @@ export function PictureMatrix({ store }: { store: Store }) {
                 key={resident.name}
                 type="button"
                 disabled={!x && !y} // the centre never moves, and nobody can join it
-                aria-label={resident.name}
+                aria-label={say({ x, y })}
                 aria-pressed={goes[open].x === x && goes[open].y === y}
                 onClick={() => choose(open, { x, y })}
               >

@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router';
+import { t } from '../i18n';
 import { coil } from '../lib/coil';
 import { HexSlider } from './HexSlider';
+import { MailLink } from './MailLink';
 
 const REST = 62; // where the slider settles, out of 100
 const MAX_TWIST = 13; // degrees between neighbouring hexagons at 100
 
 /** What the visitor is looking at, as they twist. */
 function caption(value: number) {
-  if (value < 8) return 'Hexagons. Nothing but straight lines.';
-  if (value < 45) return 'Turn each one a little more than the last.';
-  return 'A jalebi, and still not one curved line.';
+  if (value < 8) return t.caption1;
+  if (value < 45) return t.caption2;
+  return t.caption3;
 }
 
 export function Hero() {
@@ -57,10 +59,13 @@ export function Hero() {
         <path className="hexes" d={hexes} />
       </svg>
       <div className="hero-copy">
-        <h1>Making geometry as welcoming as a jalebi</h1>
+        <h1>{t.heroTitle}</h1>
         <p className="caption">{caption(value)}</p>
-        <HexSlider label="Twist the hexagons" value={value} onChange={twist} />
-        <Link className="button" to="/catalog">Find Something to Move</Link>
+        <HexSlider label={t.caption2} value={value} onChange={twist} />
+        <div className="ways">
+          <MailLink className="button">{t.thoughts}</MailLink>
+          <Link className="button quiet" to="/catalog">{t.explore}</Link>
+        </div>
       </div>
     </section>
   );

@@ -1,34 +1,47 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { useState } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from 'react-router';
+import { t } from '../i18n';
+import { useTheme } from '../lib/settings';
 import { INSTAGRAM_URL } from '../site';
-import { ShareLink } from './ShareLink';
+import { Icon } from './Icon';
+import { MailLink } from './MailLink';
+import { Settings } from './Settings';
+import { ShareButton } from './ShareButton';
+
+/** What a page gets from the layout: a place in the app bar for a button of its own. */
+export type BarSlot = HTMLElement | null;
 
 export function Layout() {
+  const [slot, setSlot] = useState<BarSlot>(null);
+  const item = useMatch('/catalog/:slug'); // items use the whole window, so they have no footer
+  const suffix = useTheme() === 'light' ? '-on-light' : '';
   return (
     <>
-      <a className="skip" href="#main">Skip to Content</a>
+      <a className="skip" href="#main">{t.skip}</a>
       <header className="top">
         <Link to="/" className="brand">
-          <img src="/logo/lockup-horizontal.svg" alt="Jalebi Geometry" width="151" height="56" />
+          <img src={`/logo/lockup-horizontal${suffix}.svg`} alt="Jalebi Geometry" width="129" height="48" />
         </Link>
-        <nav aria-label="Main">
-          <NavLink to="/" end>Philosophy</NavLink>
-          <NavLink to="/catalog">Catalog</NavLink>
-          <a className="instagram" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Jalebi Geometry on Instagram" title="Instagram">
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="18" height="18" rx="5" />
-              <circle cx="12" cy="12" r="4.2" />
-              <circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none" />
-            </svg>
-          </a>
+        <nav aria-label="Jalebi Geometry">
+          <NavLink to="/" end>{t.philosophy}</NavLink>
+          <NavLink to="/catalog">{t.catalog}</NavLink>
         </nav>
+        <div className="tools">
+          <div className="slot" ref={setSlot} />
+          <ShareButton />
+          <MailLink className="tool" label={t.thoughts}><Icon name="mail" /></MailLink>
+          <a className="tool wide" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Icon name="instagram" /></a>
+          <Settings />
+        </div>
       </header>
       <main id="main" tabIndex={-1}>
-        <Outlet />
+        <Outlet context={slot} />
       </main>
-      <footer>
-        <img src="/logo/lockup-stacked.svg" alt="" width="168" height="230" />
-        <ShareLink>Share Your Thoughts</ShareLink>
-      </footer>
+      {!item && (
+        <footer>
+          <img src={`/logo/lockup-stacked${suffix}.svg`} alt="" width="168" height="230" />
+        </footer>
+      )}
       <ScrollRestoration />
     </>
   );

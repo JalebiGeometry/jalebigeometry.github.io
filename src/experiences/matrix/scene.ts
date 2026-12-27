@@ -16,7 +16,7 @@ export type Scene = {
 export type Frame = { width: number; height: number; x: number; y: number; unit: number };
 
 export const MONO = '"JetBrains Mono", "Fira Code", monospace';
-export const HEAD = 'Montserrat, Futura, sans-serif';
+export const HEAD = 'Montserrat, "Noto Sans", Futura, sans-serif';
 
 /** Half the width of the window on the site, in grid units. */
 export const RANGE = 2.75;

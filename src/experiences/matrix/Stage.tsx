@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../../lib/settings';
 import type { View } from '../../site';
 import { between, type Matrix } from './math';
 import { RANGE, drawScene } from './scene';
@@ -10,6 +11,7 @@ const KEYS = ['a', 'b', 'c', 'd'] as const;
 /** The window onto space. It only shows: every control is outside it. */
 export function Stage({ store, view, label }: { store: Store; view: View; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const theme = themes[useTheme()];
 
   useEffect(() => {
     const el = canvas.current!;
@@ -49,7 +51,7 @@ export function Stage({ store, view, label }: { store: Store; view: View; label:
       if (size) {
         ctx.setTransform(el.width / size, 0, 0, el.width / size, 0, 0);
         const space = { width: size, height: size, x: size / 2, y: size / 2, unit: size / 2 / RANGE };
-        drawScene(ctx, space, themes.dark, { matrix: shown, target, pack, view, cheer: playing && !calm ? cheerAt(time) : 1 });
+        drawScene(ctx, space, theme, { matrix: shown, target, pack, view, cheer: playing && !calm ? cheerAt(time) : 1 });
       }
       last = playing || gliding ? now : 0;
       if (playing || gliding) request();
@@ -71,7 +73,7 @@ export function Stage({ store, view, label }: { store: Store; view: View; label:
       unsubscribe();
       cancelAnimationFrame(raf);
     };
-  }, [store, view]);
+  }, [store, view, theme]);
 
   return <canvas ref={canvas} className="mx-stage" role="img" aria-label={label} />;
 }

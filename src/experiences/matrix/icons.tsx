@@ -1,9 +1,9 @@
 import type { Resident } from './characters';
+import { useTheme } from '../../lib/settings';
 import { themes } from './theme';
 
-const { tones } = themes.dark;
-
 export function ResidentIcon({ resident: { art, size = 1 } }: { resident: Resident }) {
+  const { tones } = themes[useTheme()];
   return (
     <svg viewBox="-27 -29 54 54" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <g transform={`scale(${size})`}>

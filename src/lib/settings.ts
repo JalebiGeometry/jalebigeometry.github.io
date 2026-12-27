@@ -1,0 +1,71 @@
+import { useSyncExternalStore } from 'react';
+
+export type ThemeName = 'dark' | 'light';
+
+export interface Settings {
+  /** A language someone picked, or null to follow the address. */
+  language: string | null;
+  theme: ThemeName | 'device';
+  /** The colours of exported videos. */
+  exportTheme: ThemeName;
+  /** Keep these settings after the visit, and export without asking about colours. */
+  remember: boolean;
+}
+
+/** index.html reads this too, to pick the colours before the first paint. */
+const KEY = 'jalebi-settings';
+
+function stored(): Partial<Settings> {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) ?? '{}') ?? {};
+  } catch {
+    return {}; // storage is blocked, or holds something else
+  }
+}
+
+function initial(): Settings {
+  const { language, theme, exportTheme, remember } = stored();
+  return {
+    language: typeof language === 'string' ? language : null,
+    theme: theme === 'light' || theme === 'device' ? theme : 'dark',
+    exportTheme: exportTheme === 'light' ? 'light' : 'dark',
+    remember: remember === true,
+  };
+}
+
+let settings = initial();
+const listeners = new Set<() => void>();
+const deviceIsLight = matchMedia('(prefers-color-scheme: light)');
+
+export const getSettings = () => settings;
+
+export function getTheme(): ThemeName {
+  if (settings.theme !== 'device') return settings.theme;
+  return deviceIsLight.matches ? 'light' : 'dark';
+}
+
+function changed() {
+  document.documentElement.dataset.theme = getTheme();
+  listeners.forEach((listener) => listener());
+}
+deviceIsLight.addEventListener('change', changed);
+
+export function updateSettings(patch: Partial<Settings>) {
+  settings = { ...settings, ...patch };
+  try {
+    const [keep, drop] = settings.remember ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+    keep.setItem(KEY, JSON.stringify(settings));
+    drop.removeItem(KEY);
+  } catch {
+    // Storage is blocked, so the settings last until the page is closed.
+  }
+  changed();
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+export const useSettings = () => useSyncExternalStore(subscribe, getSettings);
+/** The colours on show, once "device" is resolved. */
+export const useTheme = () => useSyncExternalStore(subscribe, getTheme);

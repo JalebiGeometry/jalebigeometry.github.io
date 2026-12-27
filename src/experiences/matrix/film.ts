@@ -1,6 +1,7 @@
 // The shareable video: a 9:16 reel with the logo, the matrix and the title above the scene.
 
-import { SITE_URL, catalog, type View } from '../../site';
+import { language, t } from '../../i18n';
+import { SITE_URL, type View } from '../../site';
 import { residentAt } from './characters';
 import { between, format } from './math';
 import { HEAD, MONO, drawArrow, drawCharacter, drawScene } from './scene';
@@ -25,7 +26,7 @@ const STAGE = { top: 548, bottom: 1824 };
 const SPACE = { x: 500, y: 456, unit: 180 }; // the centre of space within the stage
 const LEFT = 78;
 const RIGHT = 964;
-const TITLE = { left: 424, size: 74, line: 73 };
+const TITLE = { left: 424, size: 74 };
 
 /** Loads a theme's logo with an explicit size, which some browsers need to draw an SVG on a canvas. */
 export async function loadLogo(theme: ThemeName): Promise<HTMLImageElement> {
@@ -40,7 +41,7 @@ export async function loadLogo(theme: ThemeName): Promise<HTMLImageElement> {
   image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
   await Promise.all([
     image.decode(),
-    ...['400 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', '700 40px Montserrat', '600 40px Montserrat'].map((font) => document.fonts.load(font)),
+    ...['400 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', '700 40px Montserrat', '600 40px Montserrat'].map((font) => document.fonts.load(font, `A${t.matrixTitle}`)),
   ]);
   return image;
 }
@@ -100,20 +101,43 @@ function drawMatrix(ctx: CanvasRenderingContext2D, { pack, targets }: State, vie
   }
 }
 
-/** Writes the title in as few lines as fit beside the matrix. */
+/** The pieces between which a title may break. Chinese and Japanese have no spaces to break at. */
+function piecesOf(title: string) {
+  if (title.includes(' ')) return title.split(/(?<= )/);
+  return Array.from(new Intl.Segmenter(language.code, { granularity: 'word' }).segment(title), ({ segment }) => segment);
+}
+
+function linesOf(ctx: CanvasRenderingContext2D, pieces: string[], width: number) {
+  const lines: string[] = [];
+  for (const piece of pieces) {
+    const longer = (lines.at(-1) ?? '') + piece;
+    if (lines.length && ctx.measureText(longer.trimEnd()).width <= width) lines[lines.length - 1] = longer;
+    else lines.push(piece);
+  }
+  return lines.map((line) => line.trimEnd());
+}
+
+/** Writes the title beside the matrix, as large as it fits in three lines. */
 function drawTitle(ctx: CanvasRenderingContext2D, title: string, colour: string) {
-  ctx.font = `700 ${TITLE.size}px ${HEAD}`;
   ctx.fillStyle = colour;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const lines: string[] = [];
-  for (const word of title.split(' ')) {
-    const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
-    if (lines.length && ctx.measureText(longer).width <= RIGHT - TITLE.left) lines[lines.length - 1] = longer;
-    else lines.push(word);
-  }
-  const first = HEADLINE.top + HEADLINE.height / 2 - ((lines.length - 1) / 2) * TITLE.line;
-  lines.forEach((line, i) => ctx.fillText(line, TITLE.left, first + i * TITLE.line));
+  const width = RIGHT - TITLE.left;
+  const pieces = piecesOf(title);
+  // Indian and East Asian scripts fill the whole height of a line, so theirs are further apart.
+  const line = /[\u0900-\u0D7F\u3040-\u9FFF\uAC00-\uD7AF]/.test(title) ? 1.24 : 1;
+  let size = TITLE.size;
+  let lines: string[];
+  do {
+    ctx.font = `700 ${size}px ${HEAD}`;
+    lines = linesOf(ctx, pieces, width);
+    const fits = lines.length <= 3 && lines.length * size * line <= HEADLINE.height + 10;
+    if (fits && lines.every((line) => ctx.measureText(line).width <= width)) break;
+    size -= 2;
+  } while (size > 30);
+  const step = size * line;
+  const first = HEADLINE.top + HEADLINE.height / 2 - ((lines.length - 1) / 2) * step;
+  lines.forEach((line, i) => ctx.fillText(line, TITLE.left, first + i * step));
 }
 
 /** The logo on the left, and a globe with the site name on the right. */
@@ -157,7 +181,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, state: State, view: Vie
 
   drawBar(ctx, theme, logo);
   drawMatrix(ctx, state, view, theme);
-  drawTitle(ctx, catalog.find(({ slug }) => slug === 'matrix')!.title, theme.tones.second);
+  drawTitle(ctx, t.matrixTitle, theme.tones.second);
 
   const target = state.targets[view];
   ctx.save();
