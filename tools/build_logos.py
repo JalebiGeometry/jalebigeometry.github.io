@@ -19,8 +19,8 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "logo"
-FONT = ROOT / "assets" / "fonts" / "montserrat-latin-wght-normal.woff2"
+OUT = ROOT / "public" / "logo"
+FONT = ROOT / "public" / "fonts" / "montserrat-latin-wght-normal.woff2"
 
 ORANGE, CHARCOAL = "#FF6B00", "#121417"
 WHITE, DEEP_SLATE = "#FFFFFF", "#1A1D20"
@@ -148,10 +148,13 @@ def main():
     # Favicon: no facets, one bolder coil, on a 20% rounded charcoal tile.
     hexagon = line(*[at(82, 60 * i) for i in range(6)], close=True)
     arm = coil(0, start=46, drop=33, turns=1.25)
-    svg("favicon.svg", (-100, -100, 200, 200),
-        f'<rect x="-100" y="-100" width="200" height="200" rx="40" fill="{CHARCOAL}"/>'
-        f'<path d="{hexagon}{line(at(82, 0), at(46, 0))}{arm}" fill="none" stroke="{ORANGE}" '
-        f'stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>')
+    mark = (f'<path d="{hexagon}{line(at(82, 0), at(46, 0))}{arm}" fill="none" stroke="{ORANGE}" '
+            f'stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>')
+    tile = f'<rect x="-100" y="-100" width="200" height="200" rx="40" fill="{CHARCOAL}"/>'
+    svg("favicon.svg", (-100, -100, 200, 200), tile + mark)
+    # Android crops this one to its own shape, so the tile is square and the mark smaller.
+    svg("icon-maskable.svg", (-100, -100, 200, 200),
+        tile.replace(' rx="40"', "") + f'<g transform="scale(.78)">{mark}</g>')
 
 
 if __name__ == "__main__":
