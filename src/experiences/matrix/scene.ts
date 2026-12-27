@@ -1,6 +1,7 @@
 import type { View } from '../../site';
-import { IRON, ORANGE, SLATE, WHITE, residentAt, type Character, type Pack } from './characters';
+import { residentAt, type Character, type Pack } from './characters';
 import { IDENTITY, apply, format, invert, warpFor, type Matrix, type Point } from './math';
+import type { Theme } from './theme';
 
 export type Scene = {
   matrix: Matrix; // what space looks like now
@@ -11,13 +12,19 @@ export type Scene = {
   cheer?: number;
 };
 
-const LINE = '#5C6673';
-const AXIS = '#AEB6C0';
+/** A window onto space, in pixels: its size, where the centre of space is, and how long one grid unit is. */
+export type Frame = { width: number; height: number; x: number; y: number; unit: number };
+
 export const MONO = '"JetBrains Mono", "Fira Code", monospace';
 export const HEAD = 'Montserrat, Futura, sans-serif';
 
-/** Half the width of the window onto space, in grid units. */
-const RANGE = 2.75;
+/** Half the width of the window on the site, in grid units. */
+export const RANGE = 2.75;
+/** How far the axes and their labels go, in grid units. */
+const AXIS_REACH = 2.45;
+
+/** How much larger the two in the lead are drawn. Shapes also stretch with space. */
+const LEAD = { rigid: 1.35, stretchy: 1.1 };
 
 const paths = new Map<string, Path2D>();
 function path(d: string) {
@@ -27,7 +34,7 @@ function path(d: string) {
 }
 
 /** Draws a character at a point in pixels. `m` warps it and has y pointing up. */
-export function drawCharacter(ctx: CanvasRenderingContext2D, character: Character, x: number, y: number, scale: number, m: Matrix = IDENTITY) {
+export function drawCharacter(ctx: CanvasRenderingContext2D, character: Character, { tones }: Theme, x: number, y: number, scale: number, m: Matrix = IDENTITY) {
   ctx.save();
   ctx.translate(x, y);
   ctx.transform(m.a * scale, -m.b * scale, -m.c * scale, m.d * scale, 0, 0);
@@ -36,11 +43,11 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, character: Characte
   for (const part of character) {
     const p = path(part.d);
     if (part.fill) {
-      ctx.fillStyle = part.fill;
+      ctx.fillStyle = tones[part.fill];
       ctx.fill(p);
     }
     if (part.stroke) {
-      ctx.strokeStyle = part.stroke;
+      ctx.strokeStyle = tones[part.stroke];
       ctx.lineWidth = part.width ?? 2;
       ctx.stroke(p);
     }
@@ -82,51 +89,80 @@ function strokeGrid(ctx: CanvasRenderingContext2D, m: Matrix, reach: number, at:
   ctx.stroke();
 }
 
-/** Draws the window onto space, `size` pixels square, with its top left corner at the origin. */
-export function drawScene(ctx: CanvasRenderingContext2D, size: number, scene: Scene) {
+/** Draws the window onto space, with its top left corner at the origin. */
+export function drawScene(ctx: CanvasRenderingContext2D, frame: Frame, theme: Theme, scene: Scene) {
   const { matrix } = scene;
-  const unit = size / 2 / RANGE;
-  const thin = Math.max(size / 400, 1);
-  const at: Place = (p) => ({ x: size / 2 + p.x * unit, y: size / 2 - p.y * unit });
+  const { width, height, x, y, unit } = frame;
+  const thin = Math.max(unit / 73, 1);
+  const at: Place = (p) => ({ x: x + p.x * unit, y: y - p.y * unit });
+  const farthest = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) / unit;
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, size, size);
+  ctx.rect(0, 0, width, height);
   ctx.clip();
-  ctx.fillStyle = IRON;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = theme.space;
+  ctx.fillRect(0, 0, width, height);
 
   // Space at rest.
-  ctx.strokeStyle = SLATE;
+  ctx.strokeStyle = theme.rest;
   ctx.lineWidth = thin;
   ctx.setLineDash([unit / 20, unit / 14]);
-  strokeGrid(ctx, IDENTITY, Math.ceil(RANGE), at);
+  strokeGrid(ctx, IDENTITY, Math.ceil(farthest), at);
   ctx.setLineDash([]);
 
   // Space as it is now. A shrunken grid needs more lines to fill the window.
   const inverse = invert(matrix);
-  const needed = inverse ? RANGE * Math.SQRT2 * Math.hypot(inverse.a, inverse.b, inverse.c, inverse.d) : 12;
-  ctx.strokeStyle = LINE;
+  const needed = inverse ? farthest * Math.hypot(inverse.a, inverse.b, inverse.c, inverse.d) : 12;
+  ctx.strokeStyle = theme.line;
   ctx.lineWidth = thin * 1.2;
-  strokeGrid(ctx, matrix, Math.min(24, Math.ceil(needed)), at);
+  strokeGrid(ctx, matrix, Math.min(30, Math.ceil(needed)), at);
 
-  if (scene.view === 'numbers') drawAxesAndVectors(ctx, size, scene, unit, thin, at);
-  else drawResidents(ctx, scene, unit, at);
+  if (scene.view === 'numbers') drawAxesAndVectors(ctx, frame, theme, scene, thin, at);
+  else drawResidents(ctx, theme, scene, unit, at);
   ctx.restore();
 }
 
-function drawResidents(ctx: CanvasRenderingContext2D, { matrix, target, pack, cheer = 1 }: Scene, unit: number, at: Place) {
-  const k = unit / 80; // characters are designed for 80 pixels per grid unit
-  const warp = warpFor(matrix, pack.upright, pack.upright ? 0.4 : 0.06, pack.upright ? 3 : 40);
-  const leadWarp = warpFor(matrix, pack.upright, 0.5, 1.9);
+/** Tints the tile between the two unit vectors, to show what happens to one piece of space. */
+function tintTile(ctx: CanvasRenderingContext2D, theme: Theme, matrix: Matrix, at: Place) {
+  ctx.beginPath();
+  for (const corner of [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]) {
+    const p = at(apply(matrix, corner));
+    ctx.lineTo(p.x, p.y);
+  }
+  ctx.fillStyle = theme.tones.orange;
+  ctx.globalAlpha = 0.22;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
 
-  const place = (p: Point, shape = warp) => {
+/** Moves two points apart until there is a `gap` between them, so that both can be seen. */
+function keepApart(p: Point, q: Point, gap: number): [Point, Point] {
+  const distance = Math.hypot(p.x - q.x, p.y - q.y);
+  if (distance >= gap) return [p, q];
+  // On top of each other they part along the line on which they came together.
+  const [ux, uy] = distance > 1e-6 ? [(p.x - q.x) / distance, (p.y - q.y) / distance] : [Math.SQRT1_2, -Math.SQRT1_2];
+  const push = (gap - distance) / 2;
+  return [{ x: p.x + ux * push, y: p.y + uy * push }, { x: q.x - ux * push, y: q.y - uy * push }];
+}
+
+function drawResidents(ctx: CanvasRenderingContext2D, theme: Theme, { matrix, target, pack, cheer = 1 }: Scene, unit: number, at: Place) {
+  const { orange, second } = theme.tones;
+  const k = unit / 80; // characters are designed for 80 pixels per grid unit
+  const warp = pack.rigid ? IDENTITY : warpFor(matrix, 0.06, 40, 2.2);
+  const leadWarp = pack.rigid ? IDENTITY : warpFor(matrix, 0.5, 1.9, 2.2);
+
+  const lead = pack.rigid ? LEAD.rigid : LEAD.stretchy;
+
+  tintTile(ctx, theme, matrix, at);
+
+  const place = (p: Point, spot = apply(matrix, p), shape = warp, scale = 1.1) => {
     const { art, size = 1 } = residentAt(pack, p);
-    const q = at(apply(matrix, p));
+    const q = at(spot);
     // Everyone jumps for joy, starting beside the centre and spreading outwards.
     const t = Math.min(1, Math.max(0, cheer * 1.6 - Math.hypot(p.x, p.y) * 0.2));
     const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 26 * k;
-    drawCharacter(ctx, art, q.x, q.y - hop, k * size, shape);
+    drawCharacter(ctx, art, theme, q.x, q.y - hop, k * size * scale, shape);
   };
   const isLead = (x: number, y: number) => (x === 1 && y === 0) || (x === 0 && y === 1);
 
@@ -135,23 +171,26 @@ function drawResidents(ctx: CanvasRenderingContext2D, { matrix, target, pack, ch
   }
 
   // The places the two unit vectors are going to, and a trace of who lived there.
+  const shared = target.a === target.c && target.b === target.d;
   const homes = [
-    { p: { x: target.c, y: target.d }, colour: WHITE, radius: 34 },
-    { p: { x: target.a, y: target.b }, colour: ORANGE, radius: 29 },
+    { p: { x: target.c, y: target.d }, colour: second, radius: 34 },
+    { p: { x: target.a, y: target.b }, colour: orange, radius: shared ? 28 : 34 },
   ];
   for (const { p, colour, radius } of homes) {
     const q = at(p);
     const { art, size = 1 } = residentAt(pack, p);
-    ctx.globalAlpha = 0.4;
-    drawCharacter(ctx, art, q.x, q.y, k * size);
-    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.arc(q.x, q.y, radius * k, 0, 2 * Math.PI);
+    ctx.fillStyle = theme.space;
+    ctx.fill();
     ctx.strokeStyle = colour;
     ctx.lineWidth = 3 * k;
     ctx.setLineDash([7 * k, 7 * k]);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.globalAlpha = 0.6;
+    drawCharacter(ctx, art, theme, q.x, q.y, k * size);
+    ctx.globalAlpha = 1;
     if (cheer < 1) {
       ctx.lineWidth = 8 * k * (1 - cheer);
       for (const delay of [0, 0.18]) {
@@ -164,37 +203,41 @@ function drawResidents(ctx: CanvasRenderingContext2D, { matrix, target, pack, ch
     }
   }
 
+  const first = { x: 1, y: 0 };
+  const other = { x: 0, y: 1 };
+  const [firstSpot, otherSpot] = keepApart(apply(matrix, first), apply(matrix, other), 0.75);
   const leads = [
-    { p: { x: 0, y: 1 }, colour: WHITE },
-    { p: { x: 1, y: 0 }, colour: ORANGE },
+    { p: other, spot: otherSpot, colour: second },
+    { p: first, spot: firstSpot, colour: orange },
   ];
   const unwarp = invert(leadWarp);
-  for (const { p, colour } of leads) {
-    const tip = apply(matrix, p);
-    const distance = Math.hypot(tip.x, tip.y);
+  for (const { spot, colour } of leads) {
+    const distance = Math.hypot(spot.x, spot.y);
     // Stop short of the character, whose edge moves as it stretches.
-    const back = unwarp && apply(unwarp, tip);
-    const edge = back ? (25 * distance) / Math.hypot(back.x, back.y) : 0;
-    const reach = distance - (edge + 5) / 80;
-    if (reach > 0.12) drawArrow(ctx, at({ x: 0, y: 0 }), at({ x: (tip.x / distance) * reach, y: (tip.y / distance) * reach }), colour, 5 * k);
+    const back = unwarp && apply(unwarp, spot);
+    const edge = back ? (25 * lead * distance) / Math.hypot(back.x, back.y) : 0;
+    const reach = distance - (edge + 3) / 80;
+    if (reach > 0.12) drawArrow(ctx, at({ x: 0, y: 0 }), at({ x: (spot.x / distance) * reach, y: (spot.y / distance) * reach }), colour, 6 * k);
   }
   place({ x: 0, y: 0 });
-  for (const { p } of leads) place(p, leadWarp);
+  for (const { p, spot } of leads) place(p, spot, leadWarp, lead);
 }
 
-function drawAxesAndVectors(ctx: CanvasRenderingContext2D, size: number, { matrix }: Scene, unit: number, thin: number, at: Place) {
+function drawAxesAndVectors(ctx: CanvasRenderingContext2D, { width, height, x: middle, unit }: Frame, theme: Theme, { matrix }: Scene, thin: number, at: Place) {
+  const { orange, second, dark } = theme.tones;
   const origin = at({ x: 0, y: 0 });
-  const small = Math.max(size / 34, 12);
+  const end = at({ x: AXIS_REACH, y: AXIS_REACH });
+  const small = Math.max(unit * 0.18, 12);
 
   // The axes stay put, like the paper that space moves over.
-  drawArrow(ctx, { x: 0, y: origin.y }, { x: size - thin * 2, y: origin.y }, AXIS, thin * 1.5);
-  drawArrow(ctx, { x: origin.x, y: size }, { x: origin.x, y: thin * 2 }, AXIS, thin * 1.5);
+  drawArrow(ctx, { x: 0, y: origin.y }, { x: end.x, y: origin.y }, theme.axis, thin * 1.5);
+  drawArrow(ctx, { x: origin.x, y: height }, { x: origin.x, y: end.y }, theme.axis, thin * 1.5);
 
   /** Centred text that covers the lines behind it. */
   const write = (text: string, x: number, y: number, colour: string) => {
-    const width = ctx.measureText(text).width + small * 0.4;
-    ctx.fillStyle = IRON;
-    ctx.fillRect(x - width / 2, y - small * 0.7, width, small * 1.4);
+    const box = ctx.measureText(text).width + small * 0.4;
+    ctx.fillStyle = theme.space;
+    ctx.fillRect(x - box / 2, y - small * 0.7, box, small * 1.4);
     ctx.fillStyle = colour;
     ctx.fillText(text, x, y);
   };
@@ -203,16 +246,19 @@ function drawAxesAndVectors(ctx: CanvasRenderingContext2D, size: number, { matri
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
   for (const i of [-2, -1, 1, 2]) {
-    write(format(i), at({ x: i, y: 0 }).x, origin.y + small * 1.1, AXIS);
-    write(format(i), origin.x - small * 1.1, at({ x: 0, y: i }).y, AXIS);
+    write(format(i), at({ x: i, y: 0 }).x, origin.y + small * 1.1, theme.axis);
+    write(format(i), origin.x - small * 1.1, at({ x: 0, y: i }).y, theme.axis);
   }
-  ctx.font = `700 ${small * 1.4}px ${HEAD}`;
-  write('X', size - small, origin.y + small * 1.3, WHITE);
-  write('Y', origin.x - small * 1.3, small, WHITE);
+  // Each axis is named in the colour of its unit vector.
+  ctx.font = `700 ${small * 1.6}px ${HEAD}`;
+  write('X', end.x - small * 0.3, origin.y + small * 1.4, orange);
+  write('Y', origin.x + small * 1.4, end.y + small * 0.4, second);
+
+  tintTile(ctx, theme, matrix, at);
 
   const vectors = [
-    { rest: { x: 0, y: 1 }, colour: WHITE },
-    { rest: { x: 1, y: 0 }, colour: ORANGE },
+    { rest: { x: 0, y: 1 }, colour: second, ink: theme.onSecond },
+    { rest: { x: 1, y: 0 }, colour: orange, ink: dark },
   ];
   // Where each unit vector began.
   ctx.globalAlpha = 0.7;
@@ -222,11 +268,16 @@ function drawAxesAndVectors(ctx: CanvasRenderingContext2D, size: number, { matri
     ctx.setLineDash([]);
   }
   ctx.globalAlpha = 1;
-  for (const { rest, colour } of vectors) drawArrow(ctx, origin, at(apply(matrix, rest)), colour, unit / 14);
+  for (const { rest, colour } of vectors) drawArrow(ctx, origin, at(apply(matrix, rest)), colour, unit / 12);
 
   // Each tip carries its own column of the matrix.
-  ctx.font = `700 ${small * 1.1}px ${MONO}`;
-  const tips = vectors.map(({ rest, colour }) => {
+  const tall = small * 1.8;
+  const left = Math.max(0, middle - unit * 2.6);
+  const right = Math.min(width, middle + unit * 2.55);
+  const top = Math.max(0, end.y - small * 0.4);
+  const bottom = Math.min(height, origin.y + unit * RANGE);
+  ctx.font = `700 ${small * 1.2}px ${MONO}`;
+  const tips = vectors.map(({ rest, colour, ink }) => {
     const tip = apply(matrix, rest);
     const length = Math.hypot(tip.x, tip.y);
     const text = `(${format(tip.x)}, ${format(tip.y)})`;
@@ -238,19 +289,26 @@ function drawAxesAndVectors(ctx: CanvasRenderingContext2D, size: number, { matri
     else if (Math.abs(out.x) < 0.2) out = { x: 1, y: 0 };
     const p = at(tip);
     return {
-      text, colour, half,
-      x: Math.min(size - half, Math.max(half, p.x + out.x * (half + small * 0.4))),
-      y: Math.min(size - small, Math.max(small, p.y - out.y * small * 1.5)),
+      text, colour, ink, half,
+      x: Math.min(right - half, Math.max(left + half, p.x + out.x * (half + small * 0.4))),
+      y: Math.min(bottom - tall / 2, Math.max(top + tall / 2, p.y - out.y * small * 1.7)),
     };
   });
-  const [second, first] = tips;
+  const [other, first] = tips;
   // Keep the two labels apart when both arrows point the same way.
-  const overlap = small * 1.6 - Math.abs(first.y - second.y);
-  if (overlap > 0 && Math.abs(first.x - second.x) < first.half + second.half) {
-    const lower = first.y >= second.y ? first : second;
-    const upper = lower === first ? second : first;
-    lower.y = Math.min(size - small, lower.y + overlap);
-    upper.y = Math.max(small, lower.y - small * 1.6);
+  const overlap = tall * 1.1 - Math.abs(first.y - other.y);
+  if (overlap > 0 && Math.abs(first.x - other.x) < first.half + other.half) {
+    const lower = first.y >= other.y ? first : other;
+    const upper = lower === first ? other : first;
+    lower.y = Math.min(bottom - tall / 2, lower.y + overlap);
+    upper.y = Math.max(top + tall / 2, lower.y - tall * 1.1);
   }
-  for (const { text, x, y, colour } of tips) write(text, x, y, colour);
+  for (const { text, x, y, half, colour, ink } of tips) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.roundRect(x - half, y - tall / 2, half * 2, tall, small * 0.3);
+    ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.fillText(text, x, y);
+  }
 }

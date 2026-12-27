@@ -1,18 +1,19 @@
 // Kept apart from the rest and loaded only when someone makes a video, because the encoder library is large.
 
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeVideo } from 'mediabunny';
-import { HEIGHT, WIDTH, drawFrame, loadBrand } from './film';
+import { HEIGHT, WIDTH, drawFrame, loadLogo } from './film';
 import type { View } from '../../site';
 import { LOOP_SECONDS, type State } from './store';
+import type { ThemeName } from './theme';
 
 const FPS = 30;
 
 export type Film = { file: File; url: string; works: boolean };
 
 /** Encodes one loop in the browser. Nothing is uploaded. */
-export async function makeFilm(state: State, view: View, signal: AbortSignal, onProgress: (amount: number) => void): Promise<Film> {
+export async function makeFilm(state: State, view: View, theme: ThemeName, signal: AbortSignal, onProgress: (amount: number) => void): Promise<Film> {
   if (typeof VideoEncoder === 'undefined') throw new Error('unsupported');
-  const brand = await loadBrand();
+  const logo = await loadLogo(theme);
   const width = WIDTH;
   const height = HEIGHT;
   // Instagram takes H.264 in an MP4. Anything else still plays, but may be refused there.
@@ -35,7 +36,7 @@ export async function makeFilm(state: State, view: View, signal: AbortSignal, on
       await output.cancel();
       signal.throwIfAborted();
     }
-    drawFrame(ctx, state, view, i / frames, brand);
+    drawFrame(ctx, state, view, theme, i / frames, logo);
     await source.add(i / FPS, 1 / FPS);
     onProgress((i + 1) / frames);
     // Give the page a turn, so that progress shows and Cancel works.
@@ -44,7 +45,7 @@ export async function makeFilm(state: State, view: View, signal: AbortSignal, on
   await output.finalize();
 
   const type = mp4 ? 'video/mp4' : 'video/webm';
-  const name = `jalebi-geometry-matrix-${view === 'numbers' ? 'numbers' : state.pack.id}-reel.${mp4 ? 'mp4' : 'webm'}`;
+  const name = `jalebi-geometry-matrix-${view === 'numbers' ? 'numbers' : state.pack.id}-${theme}-reel.${mp4 ? 'mp4' : 'webm'}`;
   const file = new File([target.buffer!], name, { type });
   return { file, url: URL.createObjectURL(file), works: mp4 };
 }

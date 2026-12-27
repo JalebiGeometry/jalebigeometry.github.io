@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import type { ExperienceProps } from '../index';
 import { packs, residentAt } from './characters';
 import { ExportDialog } from './ExportDialog';
 import { Glyph, ResidentIcon } from './icons';
+import { readLink } from './link';
 import { NumberMatrix } from './NumberMatrix';
 import { PictureMatrix } from './PictureMatrix';
 import { Stage } from './Stage';
@@ -45,7 +47,15 @@ function PackChoice({ store }: { store: Store }) {
 }
 
 export default function MatrixExperience({ view }: ExperienceProps) {
-  const [store] = useState(() => createStore(!matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const [params] = useSearchParams();
+  const [store] = useState(() => {
+    const { matrix, pack } = readLink(params, view);
+    return createStore({
+      playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      targets: matrix ? { [view]: matrix } : undefined,
+      pack,
+    });
+  });
   const [exporting, setExporting] = useState<State | null>(null);
 
   return (

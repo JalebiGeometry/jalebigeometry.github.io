@@ -1,8 +1,7 @@
 import { Glyph } from './icons';
 import { format, type Matrix } from './math';
-import { ARRIVED, LIMIT, useValue, type Store } from './store';
+import { ARRIVED, LIMIT, NUMBER_STEP, useValue, type Store } from './store';
 
-const STEP = 0.5;
 const columns = [
   { id: 'x', name: 'X unit vector', arrow: 'right', rows: ['a', 'b'] },
   { id: 'y', name: 'Y unit vector', arrow: 'up', rows: ['c', 'd'] },
@@ -28,9 +27,9 @@ export function NumberMatrix({ store }: { store: Store }) {
           const label = `${name}, ${row ? 'Y' : 'X'}`;
           return (
             <div key={key} className={`mx-entry mx-column-${id}`} role="group" aria-label={label}>
-              <button type="button" aria-label={`More: ${label}`} disabled={value >= LIMIT} onClick={() => set(key, value + STEP)}><Glyph name="plus" /></button>
+              <button type="button" aria-label={`More: ${label}`} disabled={value >= LIMIT} onClick={() => set(key, value + NUMBER_STEP)}><Glyph name="plus" /></button>
               <output>{format(value)}</output>
-              <button type="button" aria-label={`Less: ${label}`} disabled={value <= -LIMIT} onClick={() => set(key, value - STEP)}><Glyph name="minus" /></button>
+              <button type="button" aria-label={`Less: ${label}`} disabled={value <= -LIMIT} onClick={() => set(key, value - NUMBER_STEP)}><Glyph name="minus" /></button>
             </div>
           );
         }))}
