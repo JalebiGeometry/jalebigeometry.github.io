@@ -6,6 +6,8 @@ export const SITE_URL = 'https://jalebigeometry.in';
 /** Where "Share Your Thoughts" sends mail. */
 export const FEEDBACK_EMAIL = 'hello@jalebigeometry.in';
 
+export const INSTAGRAM_URL = 'https://www.instagram.com/jalebigeometry';
+
 /** Every item has two tabs: "feel" plays with characters, "numbers" with values. */
 export type View = 'feel' | 'numbers';
 
@@ -32,11 +34,11 @@ export const catalog: CatalogItem[] = [
     title: 'Matrix as Space Transformer',
     summary: 'Move a cat and a hen, and all of space moves with them.',
     invite: {
-      feel: 'Bring the cat to the kitten and the hen to the chick. All of space goes with them.',
-      numbers: 'Type a matrix and watch space obey.',
+      feel: 'Choose where the cat and the hen go. All of space goes with them.',
+      numbers: 'Choose where the X and Y unit vectors land. All of space goes with them.',
     },
     keywords: ['matrices', 'linear algebra', 'transformation', 'rotation', 'scaling', 'shear', 'reflection',
-      'vectors', 'basis', 'determinant', 'eigenvalues', 'grid', 'animals'],
+      'unit vectors', 'basis', 'grid', 'animals', 'shapes'],
   },
 ];
 
