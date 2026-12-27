@@ -26,6 +26,10 @@ npm run preview    # serve the build
 | `public/og/` | Link preview pictures, drawn by `tools/build_og.mjs` |
 | `public/fonts/` | Montserrat, Inter and JetBrains Mono, under the SIL Open Font License |
 
+## Why it is this way
+
+The [decision records](docs/adr/README.md) give the reasons behind the site, and what was tried and dropped.
+
 ## Add a catalog item
 
 1. Add an entry to `catalog` in `src/site.ts`, with the next serial number. Its texts go in every file in `src/i18n/`.
