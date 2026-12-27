@@ -113,7 +113,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['index.html', '**/*.{js,css,svg}', 'fonts/*.woff2'],
-        globIgnores: ['assets/lang/**'],
+        globIgnores: ['assets/lang/**', 'assets/mediabunny-aac*'], // the encoder is large, and most browsers have their own
         navigateFallback: '/index.html',
         // Only the languages that someone reads are kept on their device.
         runtimeCaching: [{

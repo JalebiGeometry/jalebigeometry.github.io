@@ -6,6 +6,8 @@ const icons = {
   instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none" /></>,
   video: <path d="M12 3V15M7 10.5L12 15.5L17 10.5M4 20.5H20" />,
   link: <path d="M10 14A4.5 4.5 0 0 0 16.4 14L19.7 10.7A4.5 4.5 0 0 0 13.3 4.3L12 5.6M14 10A4.5 4.5 0 0 0 7.6 10L4.3 13.3A4.5 4.5 0 0 0 10.7 19.7L12 18.4" />,
+  play: <path d="M8 5L19 12L8 19Z" fill="currentColor" />,
+  pause: <path d="M8.5 6V18M15.5 6V18" strokeWidth="4" />,
   done: <path d="M4 12.5L10 18.5L20 6.5" />,
 };
 

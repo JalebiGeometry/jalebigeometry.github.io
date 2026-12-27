@@ -2,13 +2,19 @@ import { useSyncExternalStore } from 'react';
 
 export type ThemeName = 'dark' | 'light';
 
+/** The instruments in src/experiences/matrix/music.ts. Each is also the key of its name in src/i18n. */
+export const instruments = ['thampura', 'veena', 'flute', 'mridangam'] as const;
+export type Instrument = (typeof instruments)[number];
+
 export interface Settings {
   /** A language someone picked, or null to follow the address. */
   language: string | null;
   theme: ThemeName | 'device';
   /** The colours of exported videos. */
   exportTheme: ThemeName;
-  /** Keep these settings after the visit, and export without asking about colours. */
+  /** The instruments that play in exported videos. With none, videos are silent. */
+  music: readonly Instrument[];
+  /** Keep these settings after the visit, and export without asking. */
   remember: boolean;
 }
 
@@ -24,11 +30,12 @@ function stored(): Partial<Settings> {
 }
 
 function initial(): Settings {
-  const { language, theme, exportTheme, remember } = stored();
+  const { language, theme, exportTheme, music, remember } = stored();
   return {
     language: typeof language === 'string' ? language : null,
     theme: theme === 'light' || theme === 'device' ? theme : 'dark',
     exportTheme: exportTheme === 'light' ? 'light' : 'dark',
+    music: Array.isArray(music) ? instruments.filter((name) => music.includes(name)) : ['thampura', 'veena'],
     remember: remember === true,
   };
 }

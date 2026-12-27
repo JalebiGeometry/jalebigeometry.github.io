@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { MusicChoice } from '../../components/MusicChoice';
 import { Remember, ThemeChoice } from '../../components/ThemeChoice';
 import { t } from '../../i18n';
 import { getSettings, updateSettings, useSettings } from '../../lib/settings';
@@ -15,13 +16,13 @@ type Status =
   | { step: 'done'; film: Film }
   | { step: 'failed'; unsupported: boolean };
 
-/** Asks for the colours and makes the video. With remembered choices it starts at once. */
+/** Asks for the colours and the music, and makes the video. With remembered choices it starts at once. */
 export function ExportDialog({ state, view, onClose }: { state: State; view: View; onClose(): void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const still = useRef<HTMLCanvasElement>(null);
   const work = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<Status>({ step: 'choose' });
-  const { exportTheme: theme } = useSettings();
+  const { exportTheme: theme, music } = useSettings();
   const { copied, copy } = useCopyLink();
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function ExportDialog({ state, view, onClose }: { state: State; view: Vie
     setStatus({ step: 'making', amount: 0 });
     try {
       const { makeFilm } = await import('./encode');
-      const made = await makeFilm(state, view, theme, controller.signal, (amount) => setStatus({ step: 'making', amount }));
+      const made = await makeFilm(state, view, { theme, music }, controller.signal, (amount) => setStatus({ step: 'making', amount }));
       if (controller.signal.aborted) URL.revokeObjectURL(made.url);
       else setStatus({ step: 'done', film: made });
     } catch (error) {
@@ -78,7 +79,13 @@ export function ExportDialog({ state, view, onClose }: { state: State; view: Vie
 
       <div className="mx-preview">
         {film
-          ? <video src={film.url} autoPlay loop muted playsInline controls />
+          ? <video src={film.url} loop playsInline controls ref={(video) => {
+              // With sound if the browser allows it so long after the press, and without otherwise.
+              video?.play().catch(() => {
+                video.muted = true;
+                video.play().catch(() => {});
+              });
+            }} />
           : <canvas ref={still} role="img" aria-label={t.exportVideo} />}
       </div>
 
@@ -90,6 +97,7 @@ export function ExportDialog({ state, view, onClose }: { state: State; view: Vie
               updateSettings({ exportTheme: next });
               setStatus({ step: 'choose' });
             }} />
+            <MusicChoice onChange={() => setStatus({ step: 'choose' })} />
             <Remember />
           </>
         )}
@@ -105,6 +113,7 @@ export function ExportDialog({ state, view, onClose }: { state: State; view: Vie
         {film && (
           <>
             {!film.works && <p>{t.webm}</p>}
+            {film.silent && <p>{t.silent}</p>}
             <a className="button" href={film.url} download={film.file.name}>{t.save}</a>
             {share && <button type="button" className="button quiet" onClick={share}>{t.share}</button>}
             <button type="button" className="button quiet" onClick={copy}>{copied ? t.linkCopied : t.copyLink}</button>

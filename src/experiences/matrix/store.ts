@@ -13,8 +13,8 @@ export type State = {
 };
 
 export const LOOP_SECONDS = 9;
-const OUT = [0, 0.32] as const; // space moves out during this part of the loop, from its first frame
-const BACK = [0.66, 0.94] as const; // and returns during this part
+export const OUT = [0, 1 / 3] as const; // space moves out during this part of the loop, from its first frame
+export const BACK = [2 / 3, 23 / 24] as const; // and returns during this part. The music has 24 beats, so all of these fall on one
 /** A moment in the loop at which space has fully arrived. */
 export const ARRIVED = 0.55;
 /** No entry of a matrix goes beyond this, so everything stays in the window. */

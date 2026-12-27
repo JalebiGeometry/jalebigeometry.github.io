@@ -2,6 +2,7 @@ import { language, t } from '../i18n';
 import { baseOf, languages, splitPath } from '../i18n/languages';
 import { updateSettings, useSettings } from '../lib/settings';
 import { Icon } from './Icon';
+import { MusicChoice } from './MusicChoice';
 import { Remember, ThemeChoice } from './ThemeChoice';
 
 /** The settings button and the panel it opens. */
@@ -26,6 +27,7 @@ export function Settings() {
         </label>
         <ThemeChoice label={t.theme} options={['dark', 'light', 'device']} value={theme} onChange={(next) => updateSettings({ theme: next })} />
         <ThemeChoice label={t.exportTheme} options={['dark', 'light']} value={exportTheme} onChange={(next) => updateSettings({ exportTheme: next })} />
+        <MusicChoice />
         <Remember />
       </div>
     </>
