@@ -4,7 +4,7 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Layout } from './components/Layout';
 import { language, loadStrings } from './i18n';
-import { baseOf, languages } from './i18n/languages';
+import { baseOf, languages, splitPath } from './i18n/languages';
 import { keepForOffline } from './lib/keepForOffline';
 import { getSettings, getTheme } from './lib/settings';
 import { Catalog } from './pages/Catalog';
@@ -20,6 +20,11 @@ async function start() {
   root.lang = language.code;
   root.dataset.theme = getTheme();
   await loadStrings();
+
+  // The router remembers how far a page was scrolled by its key, and gives every first page the
+  // same one. With a key of its own, an address with a # opens there and not where an earlier
+  // visit in this tab was.
+  if (!history.state?.key) history.replaceState({ ...history.state, key: crypto.randomUUID() }, '');
 
   const router = createBrowserRouter([
     {
@@ -42,10 +47,12 @@ async function start() {
   keepForOffline();
 }
 
-// Someone who picked a language gets it on addresses that don't name one.
-const picked = languages.find(({ code }) => code === getSettings().language);
-if (picked && baseOf(picked) && !baseOf(language)) {
-  location.replace(baseOf(picked) + location.pathname + location.search + location.hash);
+// The language that an address asks for counts first: ?lang=hi, and then /hi/. Someone
+// who picked a language gets it on addresses that don't name one.
+const find = (wanted: string | null) => languages.find(({ code }) => code === wanted);
+const asked = find(new URLSearchParams(location.search).get('lang')) ?? (baseOf(language) ? language : find(getSettings().language));
+if (asked && asked !== language) {
+  location.replace(baseOf(asked) + splitPath(location.pathname).path + location.search + location.hash);
 } else {
   start();
 }

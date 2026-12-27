@@ -14,8 +14,6 @@ export function ResidentIcon({ resident: { art, size = 1 } }: { resident: Reside
 }
 
 const glyphs = {
-  play: <path d="M7 4L20 12L7 20Z" fill="currentColor" />,
-  pause: <path d="M8 5V19M16 5V19" strokeWidth="4" />,
   close: <path d="M5 5L19 19M19 5L5 19" />,
   minus: <path d="M5 12H19" />,
   plus: <path d="M5 12H19M12 5V19" />,

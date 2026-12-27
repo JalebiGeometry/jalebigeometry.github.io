@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { t } from '../i18n';
-import { HexSlider } from './HexSlider';
+import type { Motion } from '../lib/useMotion';
+import { MotionBar } from './MotionBar';
 
 // Measuring a tree with a shadow. Whatever the sun does, the tree's triangle is
 // always built from the same number of copies of the child's triangle.
@@ -9,10 +9,12 @@ const GROUND = 372;
 const CHILD = { x: 96, height: 76 };
 const TIMES = 4; // the tree is this many children tall
 const TREE = { x: 300, height: CHILD.height * TIMES };
+const LOW = 32; // degrees above the horizon
+const HIGH = 66;
 const SUN = 256; // how far the sun is drawn from the child's head
 
-export function TreeShadow() {
-  const [sun, setSun] = useState(40); // degrees above the horizon
+export function TreeShadow({ motion }: { motion: Motion }) {
+  const sun = LOW + (HIGH - LOW) * motion.value;
   const angle = (sun * Math.PI) / 180;
   // On the line from the tip of the child's shadow through the child's head, and so
   // always to the left of the child.
@@ -54,7 +56,7 @@ export function TreeShadow() {
           <path d={`M${CHILD.x - 13} ${GROUND - 48}H${CHILD.x + 13}L${CHILD.x + 9} ${GROUND - 20}V${GROUND}H${CHILD.x + 2}V${GROUND - 18}H${CHILD.x - 2}V${GROUND}H${CHILD.x - 9}V${GROUND - 20}Z`} />
         </g>
       </svg>
-      <HexSlider label={t.treeText} min={32} max={66} value={sun} onChange={setSun} />
+      <MotionBar motion={motion} label={t.treeText} />
     </div>
   );
 }

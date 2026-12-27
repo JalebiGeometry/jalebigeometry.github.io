@@ -21,15 +21,10 @@
 .mx-stage { display: block; width: min(100cqw, 100cqh); aspect-ratio: 1; border-radius: 8px; background: var(--surface); }
 .mx-transport { display: flex; align-items: center; gap: 20px; width: min(100%, 640px); margin: 0 auto; }
 .mx-transport .hex-slider { flex: 1; width: auto; margin: 0; }
-.mx-play { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 4px; background: var(--orange); color: var(--charcoal); }
-.mx-play:hover { background: var(--text); color: var(--bg); }
-.mx-play svg { width: 28px; height: 28px; }
 
-.mx-copy { display: flex; align-items: center; gap: 8px; flex: none; height: 48px; padding: 0 16px; border: 2px solid var(--edge); border-radius: 4px; background: none; color: var(--text); font: 600 16px/24px var(--head); }
-.mx-copy:hover { border-color: var(--text); }
-.mx-export { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
 
-.mx-panel { display: grid; align-content: start; gap: 32px; }
+.mx-panel { display: grid; align-content: start; gap: 24px; }
+.mx-export { display: flex; align-items: center; justify-content: center; gap: 8px; }
 
 /* Square brackets around both matrices */
 .mx-picture, .mx-matrix { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 20px; }
@@ -150,14 +145,10 @@
   .shell .tabs a { min-width: 0; padding: 8px; }
   .mx { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding: 0 16px 12px; }
   .mx-main { gap: 8px; }
-  .mx-window { min-height: 220px; }
+  .mx-window { min-height: 180px; }
   .mx-transport { gap: 12px; }
-  .mx-play, .mx-copy { height: 44px; }
-  .mx-play { width: 44px; }
-  .mx-copy { flex: 0 1 auto; padding: 0 12px; font-size: 13px; line-height: 16px; text-align: start; }
   .mx-transport .hex-slider { min-width: 130px; }
-  .mx-export { padding: 6px 10px; }
-  .mx-export span { display: none; }
+  .mx-export { grid-column: 1 / -1; padding: 8px 16px; }
 
   .mx-panel { position: relative; grid-template-columns: auto auto; justify-content: center; gap: 16px; }
   .mx-picture-wrap { position: static; width: 190px; }
@@ -176,6 +167,7 @@
   .mx-numbers { width: min(100%, 420px); grid-column: 1 / -1; justify-self: center; gap: 4px 12px; }
   .mx-numbers > p { display: flex; justify-content: center; align-items: center; font-size: 14px; }
   .mx-numbers > p svg { flex: none; width: 20px; height: 20px; }
+  .mx-numbers > .mx-range { display: none; }
   .mx-matrix { gap: 8px 12px; padding: 8px 16px; }
   .mx-entry { grid-template-columns: 40px minmax(0, 1fr) 40px; }
   .mx-entry button:first-child { order: 1; }
