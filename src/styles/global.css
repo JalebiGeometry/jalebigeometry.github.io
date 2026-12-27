@@ -82,8 +82,6 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
 .button.quiet { background: none; border-color: var(--blueprint); color: var(--white); }
 .button.quiet:hover { border-color: var(--white); }
 
-.button.dark { background: var(--charcoal); border-color: var(--charcoal); color: var(--white); }
-.button.dark:hover { background: var(--white); border-color: var(--white); color: var(--charcoal); }
 
 /* Hero */
 .hero {
@@ -110,7 +108,7 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
 }
 .coil path { vector-effect: non-scaling-stroke; }
 .hexes { stroke: var(--blueprint); stroke-width: 1.5; }
-.arms { stroke: var(--orange); stroke-width: 6; }
+.blades { fill: var(--orange); }
 .hero-copy { position: relative; justify-self: end; width: min(44vw, 640px); }
 .hero h1 {
   font: 800 clamp(32px, 4vw, 60px)/1.2 var(--head);
@@ -118,7 +116,8 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
   text-transform: uppercase;
   text-wrap: balance;
 }
-.hero-copy p { margin: 24px 0 32px; }
+.caption { margin-top: 32px; font: 600 20px/32px var(--head); letter-spacing: -.01em; }
+.hero-copy .hex-slider { margin: 8px 0 32px; }
 
 .hex-slider {
   display: block;
@@ -143,16 +142,34 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
-/* The idea: the brand's light canvas */
-.idea { padding: 96px var(--gutter); background: var(--offwhite); color: var(--slate-text); }
-.idea h2 { font-size: clamp(36px, 6vw, 88px); line-height: 1.1; max-width: 13em; }
-.argument { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 40px; max-width: 1040px; font-size: 20px; }
-.strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 72px calc(var(--gutter) * -.25); fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.strip svg { display: block; width: 100%; }
-.strip .hexes { stroke: var(--blueprint); stroke-width: .8; }
-.strip .arms { stroke-width: 4; }
-.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
-.points p { margin-top: 8px; max-width: 34ch; }
+/* A formula you can hold: the brand's light canvas */
+.memorise {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 64px;
+  align-items: center;
+  padding: 96px var(--gutter);
+  background: var(--offwhite);
+  color: var(--slate-text);
+}
+.memorise :focus-visible { outline-color: var(--slate-text); }
+.memorise p { max-width: 36ch; font-size: 20px; }
+.memorise .formula { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: none; margin: 40px 0; font: 400 clamp(20px, 2.3vw, 34px)/1.4 var(--mono); }
+.formula b { padding: 4px 12px; font-weight: 400; }
+.formula .aa { background: var(--orange); color: var(--charcoal); }
+.formula .ab { background: var(--blueprint); color: var(--white); }
+.formula .bb { background: var(--charcoal); color: var(--white); }
+.square-split svg { display: block; width: min(100%, 72svh); margin-inline: auto; }
+.square-split text { font-family: var(--mono); text-anchor: middle; dominant-baseline: central; fill: var(--white); }
+.square-split rect { stroke: var(--offwhite); stroke-width: 4; }
+.square-split .aa rect { fill: var(--orange); }
+.square-split .aa text { fill: var(--charcoal); }
+.square-split .ab rect { fill: var(--blueprint); }
+.square-split .bb rect { fill: var(--charcoal); }
+.square-split .sides text { fill: var(--slate-text); font-size: 24px; }
+.square-split .hex-slider { margin: 16px auto 0; }
+.grip { cursor: nwse-resize; touch-action: none; }
+.grip path { fill: var(--white); stroke: var(--charcoal); stroke-width: 4; stroke-linejoin: round; }
 
 /* A real problem */
 .real-life { padding: 96px var(--gutter); }
@@ -161,40 +178,61 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
 .tree-shadow svg { display: block; width: min(100%, 150svh); margin-inline: auto; }
 .tree-shadow .hex-slider { margin: 24px auto 0; }
 
-/* Share your thoughts */
-.share {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 64px;
-  align-items: end;
-  padding: 96px var(--gutter);
-  background: var(--orange);
-  color: var(--charcoal);
-}
-.share p { font-size: 20px; }
-.share .button { margin: 24px 0 16px; }
-.share .address { font-size: 16px; user-select: all; overflow-wrap: anywhere; }
-.share :focus-visible { outline-color: var(--charcoal); }
+/* Why */
+.why { padding: 112px var(--gutter); background: var(--orange); color: var(--charcoal); }
+.why h2 { max-width: 11em; font-size: clamp(36px, 7vw, 104px); line-height: 1.05; }
+.argument { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; margin-top: 56px; max-width: 1120px; font-size: 20px; }
+
+/* Your turn */
+.your-turn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.your-turn > * { display: grid; justify-items: start; align-content: end; padding: 64px var(--gutter); text-decoration: none; }
+.your-turn h2 { font-size: clamp(28px, 3.2vw, 44px); }
+.your-turn p { margin: 16px 0 32px; }
+.your-turn .next { grid-template-rows: minmax(0, 1fr) auto; padding: 0; background: var(--iron); }
+.next .thumb { width: 100%; height: 420px; }
+.next .thumb svg { height: 100%; max-height: none; background: none; }
+.next > div:last-child { padding: 40px var(--gutter) 64px; }
+.next:hover .button { background: var(--white); border-color: var(--white); }
+.share .address { margin: 16px 0 0; font-size: 16px; user-select: all; overflow-wrap: anywhere; }
 
 /* Catalog */
 .catalog { padding: 48px var(--gutter) 96px; }
-.catalog ul { display: grid; gap: 64px; margin: 40px 0 0; padding: 0; list-style: none; }
-.catalog a {
+.catalog search { position: relative; display: block; max-width: 720px; margin-top: 40px; }
+.catalog search svg { position: absolute; left: 20px; top: 20px; width: 24px; height: 24px; fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.catalog input {
+  width: 100%;
+  height: 64px;
+  padding: 0 20px 0 60px;
+  border: 2px solid #7d8692;
+  border-radius: 4px;
+  background: var(--iron);
+  color: var(--white);
+  font: 400 18px/32px var(--body);
+}
+.catalog input::placeholder { color: #a9b1bb; opacity: 1; }
+.catalog input:focus { border-color: var(--orange); outline: none; }
+.found { min-height: 32px; margin: 8px 0; font-size: 16px; color: #c9cfd6; }
+.catalog ul { display: grid; gap: 48px; margin: 0; padding: 0; list-style: none; }
+.catalog li {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   gap: 64px;
   align-items: center;
-  background: var(--iron);
-  border-radius: 8px;
-  overflow: hidden;
   padding-right: 48px;
-  text-decoration: none;
+  border-radius: 8px;
+  background: var(--iron);
+  overflow: hidden;
 }
-.catalog a:hover .button { background: var(--white); border-color: var(--white); }
-.catalog h2 { font-size: clamp(28px, 3.4vw, 48px); }
-.catalog p { margin: 16px 0 32px; }
-.thumb { overflow: hidden; }
-.thumb svg { display: block; width: 100%; max-height: 64svh; background: #171a1e; }
+.catalog li h2 { margin-top: 8px; font-size: clamp(28px, 3.4vw, 48px); }
+.catalog li h2 a { text-decoration: none; }
+.catalog li h2 a:hover { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.catalog li p, .empty p { margin: 16px 0 32px; }
+.catalog li .serial { font-size: 32px; line-height: 40px; }
+.ways { display: flex; flex-wrap: wrap; gap: 16px; }
+.empty { padding: 48px 0; }
+.empty h2 { font-size: 32px; }
+.thumb { display: block; overflow: hidden; }
+.thumb svg { display: block; width: 100%; max-height: 60svh; background: #171a1e; }
 
 /* Catalog items: number, title and tabs */
 .serial { font: 400 20px/32px var(--mono); color: var(--orange); }
@@ -203,7 +241,7 @@ nav .active { text-decoration: underline; text-decoration-color: var(--orange); 
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0 24px;
   align-items: center;
-  max-width: 1280px;
+  max-width: calc(1280px + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter) 24px;
 }
@@ -230,20 +268,23 @@ footer a { font: 600 16px/24px var(--head); padding: 10px 0; text-decoration-col
   .hero { display: block; min-height: 0; padding: 0 var(--gutter) 48px; background: linear-gradient(var(--iron), var(--charcoal) 60%); }
   .coil { position: static; display: block; width: clamp(300px, 48svh, 100vw); margin: -16px 0 0 -10vw; transform: none; }
   .hero-copy { width: 100%; padding-top: 16px; }
-  .hero-copy p { margin: 16px 0 24px; }
-  .hex-slider { margin-top: 16px; }
-  .arms { stroke-width: 5; }
-  .idea { padding-block: 64px; }
-  .argument, .share { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .argument { margin-top: 24px; font-size: 18px; }
-  .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 40px; }
-  .strip svg:nth-child(even) { display: none; }
-  .real-life, .share { padding-block: 64px; }
+  .caption { margin-top: 16px; font-size: 18px; line-height: 24px; min-height: 48px; }
+  .hero-copy .hex-slider { margin: 4px 0 20px; }
+  .memorise, .argument, .your-turn { grid-template-columns: minmax(0, 1fr); }
+  .memorise { gap: 32px; padding-block: 64px; }
+  .memorise .formula { gap: 8px; margin: 24px 0; font-size: 18px; }
+  .formula b { padding: 2px 8px; }
+  .argument { gap: 24px; }
+  .why { padding-block: 72px; }
+  .next .thumb { height: 340px; }
+  .argument { margin-top: 32px; font-size: 18px; }
+  .real-life { padding-block: 64px; }
   .tree-shadow svg { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); }
   .catalog { padding-block: 32px 64px; }
-  .catalog a { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
-  .catalog a > div:last-child { padding: 24px; }
-  .points { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .catalog search { margin-top: 24px; }
+  .catalog input { font-size: 16px; padding-right: 12px; }
+  .catalog li { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .catalog li > div { padding: 24px; }
   .shell { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-inline: 16px; }
   .shell .tabs { margin-top: 12px; }
   footer { padding-block: 80px; }
