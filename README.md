@@ -24,8 +24,8 @@ npm run preview    # serve the build
 
 ## Add a catalog item
 
-1. Add an entry to `catalog` in `src/site.ts`.
-2. Create `src/experiences/<slug>/index.tsx` with a default-exported component.
+1. Add an entry to `catalog` in `src/site.ts`, with the next serial number.
+2. Create `src/experiences/<slug>/index.tsx`. Its default export receives `view`: `feel` for the Play tab, `numbers` for the Numbers tab.
 3. Register it, with a thumbnail, in `src/experiences/index.ts`.
 
 ## Publishing
