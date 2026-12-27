@@ -177,6 +177,9 @@
   .mx-entry input { height: 44px; font-size: 20px; }
 }
 @media (max-width: 370px) {
+  .mx-panel { gap: 8px; }
+  .mx-picture-wrap { width: 176px; }
+  .mx-transport .hex-slider { min-width: 96px; }
   .mx-packs button { justify-content: center; }
   .mx-packs svg { display: none; }
 }

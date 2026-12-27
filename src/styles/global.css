@@ -48,7 +48,7 @@
 :root:lang(ko) { word-break: keep-all; }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--top); }
 body {
   margin: 0;
   background: var(--bg);
@@ -62,24 +62,28 @@ h3 { font: 600 20px/32px var(--head); letter-spacing: var(--close); }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
 
-.skip { position: absolute; left: -999px; z-index: 3; padding: 8px 16px; background: var(--surface); }
+.skip { position: absolute; left: -999px; z-index: 4; padding: 8px 16px; background: var(--surface); }
 .skip:focus { left: 16px; top: 16px; }
 
 /* App bar */
 .top {
+  position: sticky;
+  z-index: 3;
+  top: 0;
   display: flex;
   align-items: center;
   gap: 32px;
   height: var(--top);
   padding: 0 var(--gutter);
+  background: var(--bg);
 }
 .brand { flex: none; }
 .brand img { display: block; height: 48px; width: auto; }
-.top nav { display: flex; gap: 32px; }
+.top > nav { display: flex; gap: 32px; }
 nav { font: 600 16px/24px var(--head); letter-spacing: var(--close); }
 nav a { text-decoration: none; }
-.top nav a { padding: 10px 0; white-space: nowrap; }
-.top nav a:hover, .top .active { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.top > nav a { padding: 10px 0; white-space: nowrap; }
+.top > nav a:hover, .top .active { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .tools { display: flex; align-items: center; gap: 4px; margin-left: auto; margin-right: -8px; }
 .slot:not(:empty) { margin-right: 12px; }
 .tool { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--text); cursor: pointer; }
@@ -88,8 +92,8 @@ nav a { text-decoration: none; }
 .bubble { position: absolute; z-index: 3; top: 100%; right: 0; padding: 4px 12px; border-radius: 4px; background: var(--text); color: var(--bg); font: 600 14px/24px var(--head); white-space: nowrap; }
 .bubble:empty { display: none; }
 
-/* Settings */
-.settings {
+/* The panels that Settings and Menu open */
+.panel {
   inset: calc(var(--top) - 8px) max(16px, var(--gutter) - 16px) auto auto;
   width: min(360px, 100vw - 32px);
   max-height: calc(100dvh - var(--top) - 8px);
@@ -101,8 +105,11 @@ nav a { text-decoration: none; }
   box-shadow: 0 16px 48px rgb(0 0 0 / .4);
   overflow: auto;
 }
-.settings:popover-open { display: grid; gap: 20px; }
-.settings .more { display: none; }
+.panel:popover-open { display: grid; gap: 20px; }
+.panel nav { display: grid; }
+.panel nav a { padding: 12px 0; font-size: 18px; }
+.panel nav a:hover { color: var(--accent); }
+.narrow { display: none; }
 .field { display: grid; gap: 8px; font: 600 14px/24px var(--head); }
 .field select { width: 100%; height: 48px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 4px; background: var(--bg); color: var(--text); font: 400 16px/24px var(--body); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -319,9 +326,11 @@ footer { display: grid; justify-items: center; padding: 96px var(--gutter); }
 footer img { height: auto; }
 
 @media (max-width: 1000px) {
-  .top nav, .tools .wide { display: none; }
-  .settings .more { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-  .settings .more a { padding: 10px 0; }
+  .top > nav, .tools .wide { display: none; }
+  .narrow { display: block; }
+}
+@media (max-width: 380px) {
+  .tools .mail { display: none; } /* it is in the menu too */
 }
 
 @media (max-width: 800px) {

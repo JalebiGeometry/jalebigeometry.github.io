@@ -5,6 +5,7 @@ import { useTheme } from '../lib/settings';
 import { INSTAGRAM_URL } from '../site';
 import { Icon } from './Icon';
 import { MailLink } from './MailLink';
+import { Menu } from './Menu';
 import { Settings } from './Settings';
 import { ShareButton } from './ShareButton';
 
@@ -29,9 +30,10 @@ export function Layout() {
         <div className="tools">
           <div className="slot" ref={setSlot} />
           <ShareButton />
-          <MailLink className="tool" label={t.thoughts}><Icon name="mail" /></MailLink>
+          <MailLink className="tool mail" label={t.thoughts}><Icon name="mail" /></MailLink>
           <a className="tool wide" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Icon name="instagram" /></a>
           <Settings />
+          <Menu />
         </div>
       </header>
       <main id="main" tabIndex={-1}>
