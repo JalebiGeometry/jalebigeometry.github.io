@@ -4,69 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jalebi Geometry</title>
-<meta name="description" content="Making geometry as welcoming as a jalebi. Silent, wordless pieces that show what mathematics means.">
+<meta name="description" content="Making geometry as welcoming as a jalebi. Feel an idea first, then use it to solve real problems.">
 <meta name="theme-color" content="#121417">
 <meta property="og:title" content="Jalebi Geometry">
-<meta property="og:description" content="Making geometry as welcoming as a jalebi.">
+<meta property="og:description" content="Making geometry as welcoming as a jalebi. Feel an idea first, then use it to solve real problems.">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="/logo/favicon.svg" type="image/svg+xml">
+<!-- iPhone and iPad home screens only accept a PNG here. -->
+<link rel="apple-touch-icon" href="/logo/apple-touch-icon.png">
+<link rel="preload" href="/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<a class="skip" href="#main">Skip to Content</a>
-
-<header class="top">
-  <a href="#main" class="brand"><img src="assets/logo/lockup-horizontal.svg" alt="Jalebi Geometry" width="148" height="56"></a>
-  <nav aria-label="Main">
-    <a href="#piece">First Piece</a>
-    <a href="#idea">The Idea</a>
-  </nav>
-</header>
-
-<main id="main">
-  <section class="hero">
-    <svg id="coil" class="coil" viewBox="-100 -100 200 200" aria-hidden="true">
-      <path class="hexes"/>
-      <path class="arms"/>
-    </svg>
-    <div class="hero-copy">
-      <h1>Making geometry as welcoming as a jalebi</h1>
-      <p>Silent, wordless pieces that show what mathematics means.</p>
-      <a class="button" href="#piece">Move Some Space</a>
-      <input id="twist" class="twist" type="range" min="0" max="100" value="62" aria-label="Twist the hexagons into a spiral">
-    </div>
-  </section>
-
-  <section class="piece" id="piece">
-    <div class="piece-copy">
-      <h2>Matrix as Space Transformer</h2>
-      <p>Drag the cat. Drag the hen. All of space follows.</p>
-      <svg id="key" class="key" viewBox="0 0 240 176" role="img" aria-label="The cat moves to the kitten's place. The hen moves to the chick's place."></svg>
-      <div class="controls">
-        <button id="play" class="button" type="button">Pause</button>
-        <button id="reset" class="button quiet" type="button">Reset</button>
-      </div>
-    </div>
-    <svg id="space" class="space" viewBox="-216 -216 432 432" role="group" aria-label="A grid of animals that turns and stretches as the cat and the hen move"></svg>
-  </section>
-
-  <section class="idea" id="idea">
-    <h2>Why Wasn’t It Taught This Way?</h2>
-    <svg id="strip" class="strip" aria-hidden="true"></svg>
-    <div class="points">
-      <div><h3>Nothing to Translate</h3><p>No voiceover and no subtitles. Every piece reads the same in every language.</p></div>
-      <div><h3>Meaning Before Method</h3><p>See what a tool does to space, and you will know where to use it.</p></div>
-      <div><h3>Only When It’s Ready</h3><p>No daily posts. A new piece appears when it is worth stopping for.</p></div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <img src="assets/logo/lockup-stacked.svg" alt="Jalebi Geometry" width="168" height="230">
-</footer>
-
-<script type="module" src="assets/js/coil.js"></script>
-<script type="module" src="assets/js/space.js"></script>
+<div id="root"></div>
+<noscript>Jalebi Geometry needs JavaScript to draw and move its shapes.</noscript>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
