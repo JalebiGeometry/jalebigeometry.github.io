@@ -1,25 +1,29 @@
-// The shareable video: the scene inside the brand's social template.
+// The shareable video: the scene inside a 9:16 reel with the brand around it.
 
-import { CHARCOAL, ORANGE, WHITE } from './characters';
-import { det, format, type Point } from './math';
-import { MONO, drawArrow, drawCharacter, drawScene } from './scene';
-import type { View } from '../../site';
-import { cheerInLoop, current, viewFor, type State } from './store';
+import { SITE_URL, catalog, type View } from '../../site';
+import { CHARCOAL, ORANGE, WHITE, residentAt } from './characters';
+import { between, format } from './math';
+import { HEAD, MONO, drawArrow, drawCharacter, drawScene } from './scene';
+import { cheerAt, progress, type State } from './store';
 
-export type Format = {
-  id: 'post' | 'reel';
-  label: string;
-  width: number;
-  height: number;
-  /** Middle of the header, top and size of the window onto space, and middle of the logo. */
-  layout: { header: number; top: number; size: number; logo: number };
-};
+export const WIDTH = 1080;
+export const HEIGHT = 1920;
 
-export const formats: Format[] = [
-  { id: 'post', label: 'Post, 4:5', width: 1080, height: 1350, layout: { header: 104, top: 192, size: 960, logo: 1251 } },
-  // Instagram covers the top and bottom of a reel with its own buttons, so the logo stays clear of them.
-  { id: 'reel', label: 'Reel, 9:16', width: 1080, height: 1920, layout: { header: 340, top: 440, size: 920, logo: 1455 } },
-];
+/**
+ * Where Instagram draws nothing over a reel, in pixels. Meta publishes margins for
+ * ads only, so these take the widest of the margins that others have measured in the
+ * app (December 2026): 297 above, 422 below, 86 left, 119 right. The column with the
+ * like, comment and share buttons takes 227 on the right from 1150 down.
+ */
+export const SAFE = { top: 297, bottom: HEIGHT - 422, left: 86, right: WIDTH - 119, buttonsFrom: 1150, buttonsLeft: WIDTH - 227 };
+
+// Everything is centred and stays inside SAFE. The window ends above the buttons,
+// and what follows it is narrow enough to clear them.
+const MIDDLE = WIDTH / 2;
+const TITLE = 326; // middle of the title
+const STAGE = { top: 378, size: 716 };
+const MATRIX = 1238; // middle of the matrix
+const SIGNATURE = 1440; // middle of the logo and the site name
 
 export type Brand = { emblem: HTMLImageElement; lockup: HTMLImageElement };
 
@@ -41,8 +45,8 @@ export async function loadBrand(): Promise<Brand> {
   const [emblem, lockup] = await Promise.all([
     loadLogo('emblem'),
     loadLogo('lockup-horizontal'),
-    document.fonts.load('40px "JetBrains Mono"'),
-  ]);
+    ...['400 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', '700 40px Montserrat', '600 40px Montserrat'].map((font) => document.fonts.load(font)),
+  ] as const);
   return { emblem, lockup };
 }
 
@@ -63,59 +67,79 @@ function brackets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
   ctx.stroke();
 }
 
-/** Draws one frame of the video at a moment in the loop, from 0 to 1. */
-export function drawFrame(ctx: CanvasRenderingContext2D, { width, height, layout }: Format, state: State, view: View, time: number, brand: Brand) {
-  const matrix = current({ ...state, free: null, time });
-  const middle = width / 2;
-  const { header, top, size, logo } = layout;
-  ctx.fillStyle = CHARCOAL;
-  ctx.fillRect(0, 0, width, height);
-
-  if (view === 'numbers') {
-    ctx.font = `400 46px ${MONO}`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    const left = middle - 190;
-    [[matrix.a, matrix.c], [matrix.b, matrix.d]].forEach((row, r) => row.forEach((v, c) => {
-      ctx.fillStyle = c ? WHITE : ORANGE;
-      ctx.fillText(format(v), left - 5 + c * 170, header - 30 + r * 62);
-    }));
-    brackets(ctx, left + 11, header, 372, 128);
-    // The determinant, beside the square whose area it is.
-    ctx.globalAlpha = 0.4;
-    ctx.fillStyle = det(matrix) < 0 ? WHITE : ORANGE;
-    ctx.fillRect(middle + 96, header - 28, 56, 56);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = WHITE;
-    ctx.textAlign = 'left';
-    ctx.fillText(format(det(matrix)), middle + 176, header + 2);
-  } else {
-    // The matrix without numbers: who goes where.
-    const { pack } = state;
-    const pairs = [[pack.x, pack.xHome, ORANGE], [pack.y, pack.yHome, WHITE]] as const;
-    pairs.forEach(([from, to, colour], i) => {
-      const x = middle + (i ? 210 : -210);
-      const ends: Point[] = [{ x: x - 42, y: header }, { x: x + 38, y: header }];
-      drawCharacter(ctx, from, x - 104, header, 2);
-      drawArrow(ctx, ends[0], ends[1], colour, 7);
-      drawCharacter(ctx, to, x + 100, header, 1.7);
+/** The matrix with characters: who goes to whose place. */
+function drawPictureMatrix(ctx: CanvasRenderingContext2D, { pack, targets: { feel } }: State) {
+  const columns = [
+    { stands: { x: 1, y: 0 }, goes: { x: feel.a, y: feel.b }, colour: ORANGE, x: MIDDLE - 90 },
+    { stands: { x: 0, y: 1 }, goes: { x: feel.c, y: feel.d }, colour: WHITE, x: MIDDLE + 90 },
+  ];
+  for (const { stands, goes, colour, x } of columns) {
+    [stands, goes].forEach((p, row) => {
+      const { art, size = 1 } = residentAt(pack, p);
+      drawCharacter(ctx, art, x, MATRIX + (row ? 66 : -58), 1.75 * size);
     });
-    brackets(ctx, middle, header, 820, 128);
+    drawArrow(ctx, { x, y: MATRIX - 12 }, { x, y: MATRIX + 18 }, colour, 5);
   }
+  brackets(ctx, MIDDLE, MATRIX, 380, 224);
+}
 
+/** The matrix with numbers, each column under the unit vector it moves. */
+function drawNumberMatrix(ctx: CanvasRenderingContext2D, { targets: { numbers: m } }: State) {
+  const columns = [
+    { name: 'X unit vector', values: [m.a, m.b], colour: ORANGE, x: MIDDLE - 130 },
+    { name: 'Y unit vector', values: [m.c, m.d], colour: WHITE, x: MIDDLE + 130 },
+  ];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const { name, values, colour, x } of columns) {
+    ctx.fillStyle = colour;
+    ctx.font = `600 28px ${HEAD}`;
+    ctx.fillText(name, x, MATRIX - 88);
+    ctx.font = `700 58px ${MONO}`;
+    values.forEach((value, row) => ctx.fillText(format(value), x, MATRIX + (row ? 74 : 0)));
+  }
+  brackets(ctx, MIDDLE, MATRIX + 38, 480, 152);
+}
+
+/** Draws one frame of the video at a moment in the loop, from 0 to 1. */
+export function drawFrame(ctx: CanvasRenderingContext2D, state: State, view: View, time: number, brand: Brand) {
+  ctx.fillStyle = CHARCOAL;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  const title = catalog.find(({ slug }) => slug === 'matrix')!.title;
+  ctx.font = `700 50px ${HEAD}`;
+  ctx.fillStyle = WHITE;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, MIDDLE, TITLE, 2 * (SAFE.right - MIDDLE));
+
+  const target = state.targets[view];
+  const { top, size } = STAGE;
   ctx.save();
-  ctx.translate(middle - size / 2, top);
+  ctx.translate(MIDDLE - size / 2, top);
   ctx.beginPath();
   ctx.roundRect(0, 0, size, size, 16);
   ctx.clip();
-  drawScene(ctx, size, { ...state, drawing: false, matrix, view, range: viewFor(state.target), cheer: view === 'feel' ? cheerInLoop(time) : 1 });
+  drawScene(ctx, size, { target, matrix: between(target, progress(time)), pack: state.pack, view, cheer: cheerAt(time) });
   // The guide's watermark: the emblem in a corner at 15 to 20% opacity.
   ctx.globalAlpha = 0.18;
-  const mark = 92;
-  ctx.drawImage(brand.emblem, size - mark - 28, 28, mark, (mark * brand.emblem.height) / brand.emblem.width);
+  const mark = 72;
+  ctx.drawImage(brand.emblem, size - mark - 20, size - mark * 1.16 - 20, mark, (mark * brand.emblem.height) / brand.emblem.width);
   ctx.restore();
 
-  const logoHeight = 100;
+  if (view === 'numbers') drawNumberMatrix(ctx, state);
+  else drawPictureMatrix(ctx, state);
+
+  // Logo and site name, side by side.
+  const logoHeight = 88;
   const logoWidth = (logoHeight * brand.lockup.width) / brand.lockup.height;
-  ctx.drawImage(brand.lockup, middle - logoWidth / 2, logo - logoHeight / 2, logoWidth, logoHeight);
+  const site = new URL(SITE_URL).hostname;
+  ctx.font = `600 32px ${HEAD}`;
+  const gap = 44; // the clear space that the guide asks for around the logo
+  const left = MIDDLE - (logoWidth + gap + ctx.measureText(site).width) / 2;
+  ctx.drawImage(brand.lockup, left, SIGNATURE - logoHeight / 2, logoWidth, logoHeight);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = WHITE;
+  ctx.fillText(site, left + logoWidth + gap, SIGNATURE);
 }

@@ -119,30 +119,5 @@ export function warpFor(m: Matrix, upright: boolean, least: number, slim: number
   return mirrored ? multiply(turned, FLIP) : turned;
 }
 
-export type Eigen =
-  | { kind: 'real'; values: [number, number]; directions: Point[] | 'all' }
-  | { kind: 'complex'; re: number; im: number };
-
-export function eigen(m: Matrix): Eigen {
-  const half = (m.a + m.d) / 2;
-  const discriminant = half * half - det(m);
-  if (discriminant < -1e-9) return { kind: 'complex', re: half, im: Math.sqrt(-discriminant) };
-  const root = Math.sqrt(Math.max(0, discriminant));
-  const values: [number, number] = [half + root, half - root];
-  if (Math.abs(m.b) < 1e-9 && Math.abs(m.c) < 1e-9 && root < 1e-9) return { kind: 'real', values, directions: 'all' };
-  const directions = (root < 1e-6 ? [values[0]] : values).map((value) => {
-    // Any non-zero row of (m − value·I) is perpendicular to the direction.
-    const first = { x: -m.c, y: m.a - value };
-    const second = { x: m.d - value, y: -m.b };
-    const v = Math.hypot(first.x, first.y) > Math.hypot(second.x, second.y) ? first : second;
-    const length = Math.hypot(v.x, v.y);
-    return { x: v.x / length, y: v.y / length };
-  });
-  return { kind: 'real', values, directions };
-}
-
-/** Two decimals at most, with a real minus sign and no "−0". */
-export function format(value: number, digits = 2): string {
-  const rounded = Number(value.toFixed(digits)) || 0;
-  return rounded.toFixed(digits).replace('-', '−');
-}
+/** One decimal at most, with a real minus sign and no "−0". */
+export const format = (value: number) => String(Number(value.toFixed(1)) || 0).replace('-', '−');

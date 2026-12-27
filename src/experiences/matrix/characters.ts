@@ -62,6 +62,27 @@ const elephant = slateFace([ellipse(-15, -3, 8, 12), ellipse(15, -3, 8, 12), ell
 const penguin = slateFace([ellipse(0, 1, 18)],
   'M0-8Q-6-14-11-7Q-15 8 0 15Q15 8 11-7Q6-14 0-8ZM-3 3H3L0 7Z', pair(6, -2));
 
+const koala = slateFace([ellipse(-15, -8, 9), ellipse(15, -8, 9), ellipse(0, 2, 17)],
+  `${ellipse(0, 5, 4, 6)}M-15-11A4 4 0 0 0-18-6M15-11A4 4 0 0 1 18-6M-4 14Q0 16 4 14`, pair(8, -2));
+const panda = slateFace([ellipse(-13, -13, 6.5), ellipse(13, -13, 6.5), ellipse(0, 2, 18)],
+  'M-12-6Q-4-8-4-1Q-7 6-12 4Q-15-1-12-6ZM12-6Q4-8 4-1Q7 6 12 4Q15-1 12-6ZM-2 8H2L0 10ZM-4 13Q0 15 4 13', pair(8, -1));
+const lion = slateFace(['M0-22L8-17L17-15L18-6L23 2L18 10L15 18L6 19L0 23L-6 19L-15 18L-18 10L-23 2L-18-6L-17-15L-8-17Z'],
+  `${ellipse(0, 1, 13)}M-2.5 4H2.5L0 7ZM0 7V9M-4 10Q0 12 4 10`, pair(5.5, -2));
+const cow = slateFace(['M-15-9L-20-20L-8-15ZM15-9L20-20L8-15Z', ellipse(-19, -4, 6, 4), ellipse(19, -4, 6, 4), 'M-14-14H14L12 8Q12 19 0 19Q-12 19-12 8Z'],
+  `${ellipse(0, 11, 9, 6)}M-3.5 10V12M3.5 10V12`, pair(7, -4));
+const horse = slateFace(['M-9-12L-11-23L-3-16ZM9-12L11-23L3-16Z', 'M-11-14H11L10 4L8 17Q0 23-8 17L-10 4Z'],
+  'M-4-16Q0-6 0 2M4-16Q3-8 0-4M-3.5 14V16M3.5 14V16M-9 8H9', pair(7, -4));
+const sheep = slateFace([ellipse(-10, -10, 8), ellipse(0, -14, 8), ellipse(10, -10, 8), ellipse(-14, 0, 8), ellipse(14, 0, 8), ellipse(0, 5, 14, 15)],
+  'M-9-6Q-6-2-3-6Q0-2 3-6Q6-2 9-6M-9-6Q-10 16 0 16Q10 16 9-6M-2 9H2L0 11Z', pair(4, 3));
+const fish = slateFace(['M10 0L22-12V12Z', ellipse(-3, 0, 19, 13), 'M-6-11Q2-20 8-10Z'],
+  'M-8-8Q-3 0-8 8M1-3Q4 0 1 3M7-3Q10 0 7 3M16-3V3', [[-14, -2]]);
+const octopus = slateFace([ellipse(0, -5, 16, 15), 'M-15-4H15L21 14Q17 21 13 13Q10 22 5 14Q0 22-5 14Q-10 22-13 13Q-17 21-21 14Z'],
+  'M-4 3Q0 7 4 3M-8 10V13M0 10V13M8 10V13', pair(7, -5));
+const monkey = slateFace([ellipse(-18, 0, 7), ellipse(18, 0, 7), ellipse(0, 0, 17)],
+  'M0-7Q-5-13-10-7Q-12-1-8 2Q-12 13 0 13Q12 13 8 2Q12-1 10-7Q5-13 0-7ZM-5 7Q0 11 5 7M-1.5 3H1.5', pair(5, -4));
+const tiger = slateFace([ellipse(-13, -13, 6.5), ellipse(13, -13, 6.5), ellipse(0, 2, 18)],
+  'M0-15V-9M-5-14V-10M5-14V-10M-17 0H-12M-16 6H-12M17 0H12M16 6H12M-2.5 5H2.5L0 8ZM0 8V10M-5 11Q-2 14 0 11Q2 14 5 11', pair(7, -3));
+
 /** A regular polygon, or a star when `inner` is given, with one corner at the top. */
 function polygon(sides: number, r: number, inner?: number) {
   const corners = inner ? sides * 2 : sides;
@@ -92,53 +113,65 @@ const cross = nested('M-7-19H7V-7H19V7H7V19H-7V7H-19V-7H-7Z', 'M0-12V12M-12 0H12
 const drop = nested('M0-21Q17-2 17 5A17 16 0 0 1-17 5Q-17-2 0-21Z', 'M0-9Q9 1 9 6A9 8 0 0 1-9 6Q-9 1 0-9Z');
 const arrow = nested('M0-21L19 0H8V19H-8V0H-19Z', 'M0-11V11M-7-4L0-11L7-4');
 const coil = nested(polygon(6, 21), 'M0-13L11-6.5V6.5L0 13L-11 6.5V-3L0-7L6-3V3L0 6');
+const heart = nested('M0 19Q-21 4-19-8Q-15-19-5-16Q-1-14 0-10Q1-14 5-16Q15-19 19-8Q21 4 0 19Z', 'M0 10Q-11 1-10-6Q-6-11-1-5L0-3L1-5Q6-11 10-6Q11 1 0 10Z');
+const moon = nested('M5-20A20 20 0 1 0 17 13A17 17 0 0 1 5-20Z', 'M-4-11A12 12 0 0 0 3 12');
+const octagon = nested('M-8-19H8L19-8V8L8 19H-8L-19 8V-8Z', 'M-4.5-10.5H4.5L10.5-4.5V4.5L4.5 10.5H-4.5L-10.5 4.5V-4.5Z');
+const trapezoid = nested('M-10-15H10L21 15H-21Z', 'M-6-7H6L11 7H-11Z');
+const slant = nested('M-9-14H22L9 14H-22Z', 'M-4-6H10L4 6H-10Z');
+const dome = nested('M-20 11A20 21 0 0 1 20 11Z', 'M-11 5A11 11 0 0 1 11 5Z');
+const bolt = nested('M4-21L-15 4H-3L-6 21L15-5H3Z', 'M1-8L-5 0H2L0 8');
+const kite = nested('M0-22L15-6L0 21L-15-6Z', 'M0-12L8-3.5L0 11L-8-3.5Z');
+const sparkle = nested(polygon(4, 23, 9), polygon(4, 11, 4.5));
+const hourglass = nested('M-16-19H16L4 0L16 19H-16L-4 0Z', 'M-7-13H7L0-3ZM-7 13H7L0 3Z');
+const sun = nested(polygon(8, 22, 15), ellipse(0, 0, 8));
+const eye = nested('M-22 0Q0-24 22 0Q0 24-22 0Z', ellipse(0, 0, 6));
+
+/** Someone, or something, that lives at one point of space. */
+export type Resident = { name: string; art: Character; size?: number };
 
 export type Pack = {
   id: 'animals' | 'shapes';
   label: string;
-  /** Names for the two unit vectors and the places they go. */
-  names: { x: string; y: string; xHome: string; yHome: string };
-  x: Character;
-  y: Character;
-  xHome: Character;
-  yHome: Character;
-  /** Lives at the origin, which never moves. */
-  centre: Character;
-  /** Rows from the top; null where the centre and the unit vectors stand. */
-  residents: (Character | null)[][];
+  /**
+   * Five rows from the top. The two unit vectors stand to the right of and above
+   * the centre, which never moves. Everyone is different, so that a visitor can
+   * name a place in space by who lives there.
+   */
+  grid: Resident[][];
   /** Faces stay the right way up. Shapes turn with space. */
   upright: boolean;
 };
+
+const named = (names: Record<string, Character>) =>
+  Object.entries(names).map(([name, art]): Resident => ({ name, art }));
+const small = (name: string, art: Character): Resident => ({ name, art, size: 0.8 });
 
 export const packs: Pack[] = [
   {
     id: 'animals',
     label: 'Animals',
-    names: { x: 'Cat', y: 'Hen', xHome: 'Kitten', yHome: 'Chick' },
-    x: cat, y: hen, xHome: kitten, yHome: chick, centre: tortoise,
-    residents: [
-      [frog, mouse, rabbit, bear, fox],
-      [pig, owl, null, dog, rabbit],
-      [bear, penguin, null, null, elephant],
-      [dog, rabbit, bear, frog, owl],
-      [elephant, fox, pig, penguin, mouse],
+    grid: [
+      [...named({ Frog: frog, Mouse: mouse }), small('Kitten', kitten), ...named({ Koala: koala, Fox: fox })],
+      named({ Pig: pig, Owl: owl, Hen: hen, Dog: dog, Panda: panda }),
+      [small('Chick', chick), ...named({ Lion: lion, Tortoise: tortoise, Cat: cat, Elephant: elephant })],
+      named({ Penguin: penguin, Cow: cow, Bear: bear, Rabbit: rabbit, Horse: horse }),
+      named({ Sheep: sheep, Fish: fish, Octopus: octopus, Monkey: monkey, Tiger: tiger }),
     ],
     upright: true,
   },
   {
     id: 'shapes',
     label: 'Shapes',
-    names: { x: 'Square', y: 'Triangle', xHome: 'Small square', yHome: 'Small triangle' },
-    x: solid(SQUARE, ORANGE), y: solid(TRIANGLE, WHITE),
-    xHome: outline(SQUARE, ORANGE), yHome: outline(TRIANGLE, WHITE),
-    centre: coil,
-    residents: [
-      [star, circle, drop, pentagon, diamond],
-      [hexagon, arrow, null, cross, star],
-      [cross, diamond, null, null, drop],
-      [circle, pentagon, star, hexagon, arrow],
-      [arrow, drop, cross, diamond, circle],
+    grid: [
+      [...named({ Star: star, Circle: circle }), small('Small square', outline(SQUARE, ORANGE)), ...named({ Heart: heart, Diamond: diamond })],
+      named({ Hexagon: hexagon, Arrow: arrow, Triangle: solid(TRIANGLE, WHITE), Cross: cross, Moon: moon }),
+      [small('Small triangle', outline(TRIANGLE, WHITE)), ...named({ Drop: drop, Coil: coil, Square: solid(SQUARE, ORANGE), Bolt: bolt })],
+      named({ Pentagon: pentagon, Octagon: octagon, Kite: kite, Trapezoid: trapezoid, Sun: sun }),
+      named({ Dome: dome, Hourglass: hourglass, Sparkle: sparkle, Slant: slant, Eye: eye }),
     ],
     upright: false,
   },
 ];
+
+/** Who lives at a whole-number point, up to two steps from the centre. */
+export const residentAt = (pack: Pack, { x, y }: { x: number; y: number }) => pack.grid[2 - y][x + 2];
