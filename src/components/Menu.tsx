@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import { t } from '../i18n';
-import { INSTAGRAM_URL } from '../site';
 import { Icon } from './Icon';
 import { MailLink } from './MailLink';
 
@@ -9,6 +8,10 @@ import { MailLink } from './MailLink';
 export function Menu() {
   const panel = useRef<HTMLDivElement>(null);
   const hide = () => panel.current!.hidePopover();
+  const openSettings = () => {
+    hide();
+    document.getElementById('settings')!.showPopover();
+  };
   return (
     <div className="narrow">
       <button type="button" className="tool" popoverTarget="menu" aria-label={t.menu} title={t.menu}><Icon name="menu" /></button>
@@ -16,8 +19,8 @@ export function Menu() {
         <nav aria-label={t.menu}>
           <Link to="/" onClick={hide}>{t.philosophy}</Link>
           <Link to="/catalog" onClick={hide}>{t.catalog}</Link>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
           <MailLink>{t.thoughts}</MailLink>
+          <button type="button" onClick={openSettings}><Icon name="settings" />{t.settings}</button>
         </nav>
       </div>
     </div>

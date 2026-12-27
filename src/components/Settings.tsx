@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 import { MusicChoice } from './MusicChoice';
 import { Remember, ThemeChoice } from './ThemeChoice';
 
-/** The settings button and the panel it opens. */
+/** The settings button and the panel it opens. On narrow windows, the menu opens it instead. */
 export function Settings() {
   const { theme, exportTheme } = useSettings();
 
@@ -19,7 +19,7 @@ export function Settings() {
 
   return (
     <>
-      <button type="button" className="tool" popoverTarget="settings" aria-label={t.settings} title={t.settings}><Icon name="settings" /></button>
+      <button type="button" className="tool wide" popoverTarget="settings" aria-label={t.settings} title={t.settings}><Icon name="settings" /></button>
       <div id="settings" className="panel" popover="auto" role="dialog" aria-label={t.settings}>
         <label className="field">
           <span>{t.language}</span>
