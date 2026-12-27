@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Film } from './encode';
 import { drawFrame, formats, loadBrand } from './film';
 import { Glyph } from './icons';
-import type { View } from './scene';
+import type { View } from '../../site';
 import type { State } from './store';
 
 type Status =

@@ -58,7 +58,7 @@ export function Numbers({ store }: { store: Store }) {
     // Space goes to the new matrix and waits there, or changes at once if it has already arrived.
     const { time } = store.get();
     const waiting = progress(time) === 1;
-    store.set({ target: { ...target, [key]: v }, time: waiting ? ARRIVED : timeAt(progress(time)), playing: !waiting, stopAt: waiting ? null : ARRIVED });
+    store.set({ target: { ...target, [key]: v }, time: waiting ? ARRIVED : timeAt(progress(time)), playing: !waiting, stopAt: waiting ? null : timeAt(1) });
   };
 
   return (

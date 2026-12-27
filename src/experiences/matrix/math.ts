@@ -75,12 +75,48 @@ export function between(m: Matrix, t: number): Matrix {
   return mix(IDENTITY, m, t);
 }
 
-/** m without its turn, so a face stretches with the space around it but stays upright. */
-export function upright(m: Matrix): Matrix {
-  if (det(m) >= 0) return multiply(m, rotation(-turnOf(m)));
-  const flip: Matrix = { a: -1, b: 0, c: 0, d: 1 };
-  const unflipped = multiply(m, flip);
-  return multiply(multiply(unflipped, rotation(-turnOf(unflipped))), flip);
+const FLIP: Matrix = { a: -1, b: 0, c: 0, d: 1 };
+
+/** Splits m into a turn, a possible mirror image before it, and a stretch after it. */
+function split(m: Matrix) {
+  const mirrored = det(m) < 0;
+  const plain = mirrored ? multiply(m, FLIP) : m;
+  const angle = turnOf(plain);
+  return { stretch: multiply(plain, rotation(-angle)), angle, mirrored };
+}
+
+/** Keeps a stretch from squeezing anything thinner than `least`, or making it more than `slim` times as long as wide. */
+function thicken(stretch: Matrix, thinnest: number, slim: number): Matrix {
+  const half = (stretch.a + stretch.d) / 2;
+  const root = Math.hypot((stretch.a - stretch.d) / 2, stretch.b);
+  const thin = half - root;
+  const thick = half + root;
+  const least = Math.max(thinnest, thick / slim);
+  if (thin >= least) return stretch;
+  // The projection onto the thin direction.
+  const p = root < 1e-9
+    ? { a: 1, b: 0, c: 0, d: 0 }
+    : { a: (thick - stretch.a) / (2 * root), b: -stretch.b / (2 * root), c: -stretch.b / (2 * root), d: (thick - stretch.d) / (2 * root) };
+  const across = Math.max(thick, least) - thick;
+  const along = least - thin;
+  return {
+    a: stretch.a + along * p.a + across * (1 - p.a),
+    b: stretch.b + (along - across) * p.b,
+    c: stretch.b + (along - across) * p.c,
+    d: stretch.d + along * p.d + across * (1 - p.d),
+  };
+}
+
+/**
+ * How m warps a character standing in space. An upright character stretches with
+ * the space around it but does not turn. `least` and `slim` limit how
+ * thin it gets, so that it can still be recognised when space is flat.
+ */
+export function warpFor(m: Matrix, upright: boolean, least: number, slim: number): Matrix {
+  const { stretch, angle, mirrored } = split(m);
+  const thick = thicken(stretch, least, slim);
+  const turned = upright ? thick : multiply(thick, rotation(angle));
+  return mirrored ? multiply(turned, FLIP) : turned;
 }
 
 export type Eigen =

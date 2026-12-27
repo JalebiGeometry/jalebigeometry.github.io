@@ -2,7 +2,8 @@
 
 import { CHARCOAL, ORANGE, WHITE } from './characters';
 import { det, format, type Point } from './math';
-import { MONO, drawArrow, drawCharacter, drawScene, type View } from './scene';
+import { MONO, drawArrow, drawCharacter, drawScene } from './scene';
+import type { View } from '../../site';
 import { cheerInLoop, current, viewFor, type State } from './store';
 
 export type Format = {

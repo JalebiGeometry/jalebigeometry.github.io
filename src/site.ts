@@ -3,21 +3,40 @@
 
 export const SITE_URL = 'https://jalebigeometry.in';
 
-/** Where "Share Your Thoughts" sends mail. TODO: replace before publishing. */
-export const FEEDBACK_EMAIL = 'hello@example.com';
+/** Where "Share Your Thoughts" sends mail. */
+export const FEEDBACK_EMAIL = 'hello@jalebigeometry.in';
+
+/** Every item has two tabs: "feel" plays with characters, "numbers" with values. */
+export type View = 'feel' | 'numbers';
 
 export interface CatalogItem {
   /** URL segment under /catalog, and the folder name under src/experiences. */
   slug: string;
+  /** Shown as 001, 002 and so on. Never reuse or renumber one. */
+  serial: number;
   title: string;
+  /** One line in the catalog. */
   summary: string;
+  /** What each tab invites people to do. */
+  invite: Record<View, string>;
+  /** Extra words people might search for. */
+  keywords: string[];
 }
+
+export const serialLabel = (item: CatalogItem) => String(item.serial).padStart(3, '0');
 
 export const catalog: CatalogItem[] = [
   {
     slug: 'matrix',
+    serial: 1,
     title: 'Matrix as Space Transformer',
     summary: 'Move a cat and a hen, and all of space moves with them.',
+    invite: {
+      feel: 'Bring the cat to the kitten and the hen to the chick. All of space goes with them.',
+      numbers: 'Type a matrix and watch space obey.',
+    },
+    keywords: ['matrices', 'linear algebra', 'transformation', 'rotation', 'scaling', 'shear', 'reflection',
+      'vectors', 'basis', 'determinant', 'eigenvalues', 'grid', 'animals'],
   },
 ];
 
@@ -30,13 +49,13 @@ export interface PageMeta {
 export const home: PageMeta = {
   path: '/',
   title: 'Jalebi Geometry',
-  description: 'Making geometry as welcoming as a jalebi. Feel an idea first, then use it to solve real problems.',
+  description: 'Making geometry as welcoming as a jalebi. Move it, feel it, then use it to solve real problems.',
 };
 
 export const catalogPage: PageMeta = {
   path: '/catalog',
   title: 'Catalog | Jalebi Geometry',
-  description: 'Visual learning experiences that show what mathematics means, without numbers.',
+  description: 'Mathematics you can move. Play with characters first, then with numbers.',
 };
 
 export const itemPage = (item: CatalogItem): PageMeta => ({

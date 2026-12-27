@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { IDENTITY, apply, invert, type Matrix, type Point } from './math';
-import { drawScene, type View } from './scene';
+import { drawScene } from './scene';
+import type { View } from '../../site';
 import { ARRIVED, LOOP_SECONDS, cheerInLoop, cheerSince, current, same, useValue, viewFor, type Store } from './store';
 
 type HandleId = 'yHome' | 'xHome' | 'y' | 'x' | 'probe';

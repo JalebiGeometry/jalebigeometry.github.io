@@ -2,7 +2,7 @@
 
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeVideo } from 'mediabunny';
 import { drawFrame, loadBrand, type Format } from './film';
-import type { View } from './scene';
+import type { View } from '../../site';
 import { LOOP_SECONDS, type State } from './store';
 
 const FPS = 30;

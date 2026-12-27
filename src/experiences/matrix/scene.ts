@@ -1,7 +1,6 @@
 import { CHARCOAL, IRON, ORANGE, SLATE, WHITE, type Character, type Pack } from './characters';
-import { IDENTITY, apply, det, eigen, invert, upright, type Matrix, type Point } from './math';
-
-export type View = 'feel' | 'numbers';
+import type { View } from '../../site';
+import { IDENTITY, apply, det, eigen, invert, warpFor, type Matrix, type Point } from './math';
 
 export type Scene = {
   matrix: Matrix; // what space looks like now
@@ -153,14 +152,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: number, scene: Sc
     }
   }
 
-  const warp = pack.upright ? upright(matrix) : matrix;
+  const warp = warpFor(matrix, pack.upright, pack.upright ? 0.4 : 0.06, pack.upright ? 3 : 40);
+  const leadWarp = warpFor(matrix, pack.upright, 0.5, 1.9);
   const cheer = scene.cheer ?? 1;
-  const place = (character: Character, p: Point) => {
+  const place = (character: Character, p: Point, shape = warp) => {
     const q = at(apply(matrix, p));
     // Everyone jumps for joy, starting beside the centre and spreading outwards.
     const t = Math.min(1, Math.max(0, cheer * 1.6 - Math.hypot(p.x, p.y) * 0.2));
     const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 26 * k;
-    drawCharacter(ctx, character, q.x, q.y - hop, k, warp);
+    drawCharacter(ctx, character, q.x, q.y - hop, k, shape);
   };
 
   // The residents step aside for numbers and for the visitor's own drawing.
@@ -211,7 +211,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: number, scene: Sc
     { character: pack.y, p: { x: 0, y: 1 }, colour: WHITE },
     { character: pack.x, p: { x: 1, y: 0 }, colour: ORANGE },
   ];
-  const w = invert(warp);
+  const w = invert(leadWarp);
   for (const { p, colour } of leads) {
     const tip = apply(matrix, p);
     const distance = Math.hypot(tip.x, tip.y);
@@ -238,7 +238,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, size: number, scene: Sc
   }
 
   if (!busy) place(pack.centre, { x: 0, y: 0 });
-  for (const { character, p } of leads) place(character, p);
+  for (const { character, p } of leads) place(character, p, leadWarp);
 
   if (view === 'numbers') {
     const v = at(apply(matrix, scene.probe));

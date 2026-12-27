@@ -73,7 +73,8 @@ export type Store = {
 
 export function createStore(playing: boolean): Store {
   let state: State = {
-    target: { a: 0, b: 2, c: -2, d: 0 },
+    // An eighth turn and a doubling. Moving either character there first keeps space open.
+    target: { a: Math.SQRT2, b: Math.SQRT2, c: -Math.SQRT2, d: Math.SQRT2 },
     free: null,
     time: 0,
     playing,

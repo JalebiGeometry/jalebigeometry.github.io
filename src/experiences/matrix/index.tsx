@@ -1,19 +1,17 @@
-import { useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import type { ExperienceProps } from '../index';
 import { packs } from './characters';
 import { ExportDialog } from './ExportDialog';
 import { CharacterIcon, Glyph, GridIcon } from './icons';
 import { IDENTITY, type Matrix } from './math';
 import { Numbers } from './Numbers';
-import type { View } from './scene';
 import { Stage } from './Stage';
 import { createStore, progress, same, timeAt, useValue, type State, type Store } from './store';
 import './matrix.css';
 
-const DIAGONAL = Math.SQRT2;
 const moves: { name: string; matrix: Matrix }[] = [
+  { name: 'Eighth turn and double', matrix: { a: Math.SQRT2, b: Math.SQRT2, c: -Math.SQRT2, d: Math.SQRT2 } },
   { name: 'Quarter turn and double', matrix: { a: 0, b: 2, c: -2, d: 0 } },
-  { name: 'Eighth turn and double', matrix: { a: DIAGONAL, b: DIAGONAL, c: -DIAGONAL, d: DIAGONAL } },
   { name: 'Stretch', matrix: { a: 2, b: 0, c: 0, d: 1 } },
   { name: 'Lean', matrix: { a: 1, b: 0, c: 1, d: 1 } },
   { name: 'Mirror', matrix: { a: -1, b: 0, c: 0, d: 1 } },
@@ -76,10 +74,8 @@ function PictureMatrix({ store }: { store: Store }) {
   );
 }
 
-export default function MatrixExperience() {
+export default function MatrixExperience({ view }: ExperienceProps) {
   const [store] = useState(() => createStore(!matchMedia('(prefers-reduced-motion: reduce)').matches));
-  const [params, setParams] = useSearchParams();
-  const view: View = params.get('view') === 'numbers' ? 'numbers' : 'feel';
   const [exporting, setExporting] = useState<State | null>(null);
   const pack = useValue(store, (s) => s.pack);
   const target = useValue(store, (s) => s.target);
@@ -96,34 +92,17 @@ export default function MatrixExperience() {
     playing: view === 'numbers', stopAt: null,
   });
 
-  const show = (to: View) => {
-    store.set({ free: null });
-    setParams((p) => {
-      if (to === 'numbers') p.set('view', to);
-      else p.delete('view');
-      return p;
-    }, { replace: true, preventScrollReset: true });
-  };
+  // Space moved by hand belongs to the first view only.
+  useEffect(() => store.set({ free: null }), [store, view]);
 
   return (
-    <section className="mx">
-      <h1 className="mx-hidden">How a Matrix Transforms Space</h1>
-
+    <div className="mx">
       <div className="mx-main">
         <Stage store={store} view={view} />
         <Transport store={store} />
       </div>
 
       <div className="mx-panel">
-        <div className="mx-views" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === 'feel'} aria-label="Pictures" title="Pictures" onClick={() => show('feel')}>
-            <CharacterIcon character={pack.x} />
-          </button>
-          <button type="button" aria-pressed={view === 'numbers'} aria-label="Numbers" title="Numbers" onClick={() => show('numbers')}>
-            <span className="mx-digits" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i></span>
-          </button>
-        </div>
-
         {view === 'numbers' ? <Numbers store={store} /> : <PictureMatrix store={store} />}
 
         <div className="mx-moves" role="group" aria-label="Ready-made moves">
@@ -165,6 +144,6 @@ export default function MatrixExperience() {
       </div>
 
       {exporting && <ExportDialog state={exporting} view={view} onClose={() => setExporting(null)} />}
-    </section>
+    </div>
   );
 }
