@@ -13,12 +13,14 @@ export type State = {
 };
 
 export const LOOP_SECONDS = 9;
-const OUT = [0.1, 0.45] as const; // space moves out during this part of the loop
-const BACK = [0.72, 0.96] as const; // and returns during this part
+export const OUT = [0, 1 / 3] as const; // space moves out during this part of the loop, from its first frame
+export const BACK = [2 / 3, 23 / 24] as const; // and returns during this part. The music has 24 beats, so all of these fall on one
 /** A moment in the loop at which space has fully arrived. */
-export const ARRIVED = 0.6;
+export const ARRIVED = 0.55;
 /** No entry of a matrix goes beyond this, so everything stays in the window. */
 export const LIMIT = 2;
+/** How much one press changes a number. */
+export const NUMBER_STEP = 0.5;
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => (1 - Math.cos(Math.PI * clamp(t))) / 2;
@@ -44,11 +46,14 @@ export type Store = {
   subscribe(listener: () => void): () => void;
 };
 
-// A quarter turn and a doubling: to the kitten and to the chick.
-const START: Matrix = { a: 0, b: 2, c: -2, d: 0 };
+const START: Record<View, Matrix> = {
+  feel: { a: 0, b: 2, c: -2, d: 0 }, // a quarter turn and a doubling: to the kitten and to the chick
+  numbers: { a: 0, b: 1, c: -1, d: 0 }, // a quarter turn
+};
 
-export function createStore(playing: boolean): Store {
-  let state: State = { targets: { feel: START, numbers: START }, time: 0, playing, pack: packs[0] };
+export function createStore(initial: { playing: boolean; targets?: Partial<State['targets']>; pack?: Pack | null }): Store {
+  const { playing, targets, pack } = initial;
+  let state: State = { targets: { ...START, ...targets }, time: 0, playing, pack: pack ?? packs[0] };
   const listeners = new Set<() => void>();
   return {
     get: () => state,

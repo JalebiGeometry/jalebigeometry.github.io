@@ -108,16 +108,17 @@ function thicken(stretch: Matrix, thinnest: number, slim: number): Matrix {
 }
 
 /**
- * How m warps a character standing in space. An upright character stretches with
- * the space around it but does not turn. `least` and `slim` limit how
- * thin it gets, so that it can still be recognised when space is flat.
+ * How m warps a shape standing in space. `least` and `slim` limit how thin it
+ * gets, so that it can still be recognised when space is flat, and `most` limits
+ * how long it gets, so that it does not cover its neighbours.
  */
-export function warpFor(m: Matrix, upright: boolean, least: number, slim: number): Matrix {
+export function warpFor(m: Matrix, least: number, slim: number, most: number): Matrix {
   const { stretch, angle, mirrored } = split(m);
-  const thick = thicken(stretch, least, slim);
-  const turned = upright ? thick : multiply(thick, rotation(angle));
+  const longest = (stretch.a + stretch.d) / 2 + Math.hypot((stretch.a - stretch.d) / 2, stretch.b);
+  const fit = mix({ a: 0, b: 0, c: 0, d: 0 }, stretch, Math.min(1, most / longest));
+  const turned = multiply(thicken(fit, least, slim), rotation(angle));
   return mirrored ? multiply(turned, FLIP) : turned;
 }
 
-/** One decimal at most, with a real minus sign and no "−0". */
-export const format = (value: number) => String(Number(value.toFixed(1)) || 0).replace('-', '−');
+/** Two decimals at most, with a real minus sign and no "−0". */
+export const format = (value: number) => String(Number(value.toFixed(2)) || 0).replace('-', '−');

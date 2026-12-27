@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
+import { t } from '../i18n';
 import { usePageTitle } from '../lib/usePageTitle';
 
 export function NotFound() {
-  usePageTitle('Page Not Found | Jalebi Geometry');
+  usePageTitle(`${t.notFound} | Jalebi Geometry`);
   return (
     <section className="message">
-      <h1>Page Not Found</h1>
-      <Link className="button" to="/catalog">Open the Catalog</Link>
+      <h1>{t.notFound}</h1>
+      <Link className="button" to="/catalog">{t.catalog}</Link>
     </section>
   );
 }

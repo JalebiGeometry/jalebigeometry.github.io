@@ -1,22 +1,18 @@
 // Flat characters in brand colours, each about 44 units wide around the origin
 // with y pointing down. They are plain path data, so that the same drawing works
-// on the canvas, in an exported video and as an SVG icon.
+// on the canvas, in an exported video and as an SVG icon. A theme gives each part its colour.
 
-export type Part = { d: string; fill?: string; stroke?: string; width?: number };
+import type { Tone } from './theme';
+
+export type Part = { d: string; fill?: Tone; stroke?: Tone; width?: number };
 export type Character = Part[];
-
-export const ORANGE = '#FF6B00';
-export const WHITE = '#FFFFFF';
-export const CHARCOAL = '#121417';
-export const IRON = '#1E2227';
-export const SLATE = '#3A414A';
 
 const ellipse = (cx: number, cy: number, rx: number, ry = rx) =>
   `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
 
 const pair = (x: number, y: number) => [[-x, y], [x, y]];
 
-function face(skin: string, ink: string, shapes: string[], features: string, eyes = pair(7, -2), edge = skin): Character {
+function face(skin: Tone, ink: Tone, shapes: string[], features: string, eyes = pair(7, -2), edge = skin): Character {
   return [
     ...shapes.map((d) => ({ d, fill: skin, stroke: edge, width: 2 })),
     { d: features, stroke: ink, width: 2.2 },
@@ -24,22 +20,22 @@ function face(skin: string, ink: string, shapes: string[], features: string, eye
   ];
 }
 
-const slateFace = (shapes: string[], features: string, eyes?: number[][]) => face(SLATE, WHITE, shapes, features, eyes);
+const slateFace = (shapes: string[], features: string, eyes?: number[][]) => face('body', 'mark', shapes, features, eyes);
 
 const catShape = ['M-17-4L-18-21L-6-14H6L18-21L17-4Z', ellipse(0, 3, 19, 16)];
 const muzzle = 'M-2.5 5H2.5L0 7.5ZM-5 10Q-2 13 0 9.5Q2 13 5 10';
 
-const cat = face(ORANGE, CHARCOAL, catShape, `${muzzle}M-12 7L-17 5M-12 10L-17 12M12 7L17 5M12 10L17 12`);
-const kitten = face(CHARCOAL, ORANGE, catShape, muzzle, undefined, ORANGE);
+const cat = face('orange', 'dark', catShape, `${muzzle}M-12 7L-17 5M-12 10L-17 12M12 7L17 5M12 10L17 12`);
+const kitten = face('hollow', 'orange', catShape, muzzle, undefined, 'orange');
 const hen: Character = [
-  { d: 'M-9-12Q-13-22-6-21Q-4-26 0-22Q4-26 6-21Q13-22 9-12Z', fill: ORANGE },
-  ...face(WHITE, CHARCOAL, [ellipse(0, 3, 18)], ''),
-  { d: 'M-5 3H5L0 10Z', fill: ORANGE },
-  { d: 'M0 11Q5 17 0 18Q-5 17 0 11Z', fill: ORANGE },
+  { d: 'M-9-12Q-13-22-6-21Q-4-26 0-22Q4-26 6-21Q13-22 9-12Z', fill: 'orange' },
+  ...face('white', 'dark', [ellipse(0, 3, 18)], '', undefined, 'second'),
+  { d: 'M-5 3H5L0 10Z', fill: 'orange' },
+  { d: 'M0 11Q5 17 0 18Q-5 17 0 11Z', fill: 'orange' },
 ];
 const chick: Character = [
-  { d: 'M0-15Q-6-20-3-23M0-15Q2-22 6-21', stroke: WHITE, width: 2.5 },
-  ...face(CHARCOAL, WHITE, [ellipse(0, 3, 17)], 'M-5 4H5L0 10Z', undefined, WHITE),
+  { d: 'M0-15Q-6-20-3-23M0-15Q2-22 6-21', stroke: 'second', width: 2.5 },
+  ...face('hollow', 'second', [ellipse(0, 3, 17)], 'M-5 4H5L0 10Z', undefined, 'second'),
 ];
 
 const tortoise = slateFace(
@@ -94,12 +90,12 @@ function polygon(sides: number, r: number, inner?: number) {
   return `M${points.join('L')}Z`;
 }
 
-const solid = (d: string, fill: string): Character => [{ d, fill, stroke: fill, width: 2 }];
-const outline = (d: string, stroke: string): Character => [{ d, fill: CHARCOAL, stroke, width: 3 }];
-/** A slate shape with a smaller white copy of itself inside. */
+const solid = (d: string, fill: Tone): Character => [{ d, fill, stroke: fill, width: 2 }];
+const outline = (d: string, stroke: Tone): Character => [{ d, fill: 'hollow', stroke, width: 3 }];
+/** A shape with a smaller outline of itself inside. */
 const nested = (outer: string, inner: string): Character => [
-  { d: outer, fill: SLATE, stroke: SLATE, width: 2 },
-  { d: inner, stroke: WHITE, width: 2.2 },
+  { d: outer, fill: 'body', stroke: 'body', width: 2 },
+  { d: inner, stroke: 'mark', width: 2.2 },
 ];
 
 const SQUARE = 'M-17-17H17V17H-17Z';
@@ -130,16 +126,17 @@ const eye = nested('M-22 0Q0-24 22 0Q0 24-22 0Z', ellipse(0, 0, 6));
 export type Resident = { name: string; art: Character; size?: number };
 
 export type Pack = {
-  id: 'animals' | 'shapes';
-  label: string;
+  id: 'animals' | 'shapes'; // also the key of its name in src/i18n
+  /** What the address says for it. */
+  mode: 'animal' | 'shape';
   /**
    * Five rows from the top. The two unit vectors stand to the right of and above
    * the centre, which never moves. Everyone is different, so that a visitor can
    * name a place in space by who lives there.
    */
   grid: Resident[][];
-  /** Faces stay the right way up. Shapes turn with space. */
-  upright: boolean;
+  /** Faces keep their shape, so that everyone stays recognisable. Shapes stretch and turn with space. */
+  rigid: boolean;
 };
 
 const named = (names: Record<string, Character>) =>
@@ -149,7 +146,7 @@ const small = (name: string, art: Character): Resident => ({ name, art, size: 0.
 export const packs: Pack[] = [
   {
     id: 'animals',
-    label: 'Animals',
+    mode: 'animal',
     grid: [
       [...named({ Frog: frog, Mouse: mouse }), small('Kitten', kitten), ...named({ Koala: koala, Fox: fox })],
       named({ Pig: pig, Owl: owl, Hen: hen, Dog: dog, Panda: panda }),
@@ -157,19 +154,19 @@ export const packs: Pack[] = [
       named({ Penguin: penguin, Cow: cow, Bear: bear, Rabbit: rabbit, Horse: horse }),
       named({ Sheep: sheep, Fish: fish, Octopus: octopus, Monkey: monkey, Tiger: tiger }),
     ],
-    upright: true,
+    rigid: true,
   },
   {
     id: 'shapes',
-    label: 'Shapes',
+    mode: 'shape',
     grid: [
-      [...named({ Star: star, Circle: circle }), small('Small square', outline(SQUARE, ORANGE)), ...named({ Heart: heart, Diamond: diamond })],
-      named({ Hexagon: hexagon, Arrow: arrow, Triangle: solid(TRIANGLE, WHITE), Cross: cross, Moon: moon }),
-      [small('Small triangle', outline(TRIANGLE, WHITE)), ...named({ Drop: drop, Coil: coil, Square: solid(SQUARE, ORANGE), Bolt: bolt })],
+      [...named({ Star: star, Circle: circle }), small('Small square', outline(SQUARE, 'orange')), ...named({ Heart: heart, Diamond: diamond })],
+      named({ Hexagon: hexagon, Arrow: arrow, Triangle: solid(TRIANGLE, 'second'), Cross: cross, Moon: moon }),
+      [small('Small triangle', outline(TRIANGLE, 'second')), ...named({ Drop: drop, Coil: coil, Square: solid(SQUARE, 'orange'), Bolt: bolt })],
       named({ Pentagon: pentagon, Octagon: octagon, Kite: kite, Trapezoid: trapezoid, Sun: sun }),
       named({ Dome: dome, Hourglass: hourglass, Sparkle: sparkle, Slant: slant, Eye: eye }),
     ],
-    upright: false,
+    rigid: false,
   },
 ];
 

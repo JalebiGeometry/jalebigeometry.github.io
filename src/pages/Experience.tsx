@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { ExperienceShell } from '../components/ExperienceShell';
 import { experiences } from '../experiences';
+import { t } from '../i18n';
 import { usePageTitle } from '../lib/usePageTitle';
-import { catalog, itemPage, type CatalogItem } from '../site';
+import { catalog, itemPage, viewIn, type CatalogItem } from '../site';
 import { NotFound } from './NotFound';
 
 export function Experience() {
@@ -13,13 +14,13 @@ export function Experience() {
 }
 
 function Item({ item }: { item: CatalogItem }) {
-  usePageTitle(itemPage(item).title);
+  usePageTitle(itemPage(item).title(t));
   const [params] = useSearchParams();
-  const view = params.get('view') === 'numbers' ? 'numbers' : 'feel';
+  const view = viewIn(params);
   const { Content } = experiences[item.slug];
   return (
     <ExperienceShell item={item} view={view}>
-      <Suspense fallback={<div className="stage-loading" role="status" aria-label="Loading" />}>
+      <Suspense fallback={<div className="stage-loading" role="status" />}>
         <Content view={view} />
       </Suspense>
     </ExperienceShell>

@@ -1,10 +1,13 @@
 import type { Resident } from './characters';
+import { useTheme } from '../../lib/settings';
+import { themes } from './theme';
 
 export function ResidentIcon({ resident: { art, size = 1 } }: { resident: Resident }) {
+  const { tones } = themes[useTheme()];
   return (
     <svg viewBox="-27 -29 54 54" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <g transform={`scale(${size})`}>
-        {art.map((part, i) => <path key={i} d={part.d} fill={part.fill} stroke={part.stroke} strokeWidth={part.width} />)}
+        {art.map((part, i) => <path key={i} d={part.d} fill={part.fill && tones[part.fill]} stroke={part.stroke && tones[part.stroke]} strokeWidth={part.width} />)}
       </g>
     </svg>
   );
