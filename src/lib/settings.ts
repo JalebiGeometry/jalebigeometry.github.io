@@ -45,7 +45,7 @@ function initial(): Settings {
     theme: theme === 'light' || theme === 'device' ? theme : 'dark',
     exportTheme: exportTheme === 'light' ? 'light' : 'dark',
     music: Array.isArray(music) ? instruments.filter((name) => music.includes(name)) : ['thampura', 'veena'],
-    volume: percent(volume, 10),
+    volume: percent(volume, 25),
     volumes: { thampura: volumeOf('thampura'), veena: volumeOf('veena'), flute: volumeOf('flute'), mridangam: volumeOf('mridangam') },
     eachVolume: eachVolume === true,
     remember: remember === true,

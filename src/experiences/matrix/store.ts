@@ -46,14 +46,12 @@ export type Store = {
   subscribe(listener: () => void): () => void;
 };
 
-const START: Record<View, Matrix> = {
-  feel: { a: 0, b: 2, c: -2, d: 0 }, // a quarter turn and a doubling: to the kitten and to the chick
-  numbers: { a: 0, b: 1, c: -1, d: 0 }, // a quarter turn
-};
+/** A quarter turn and a doubling, which with animals goes to the kitten and to the chick. */
+const START: Matrix = { a: 0, b: 2, c: -2, d: 0 };
 
 export function createStore(initial: { playing: boolean; targets?: Partial<State['targets']>; pack?: Pack | null }): Store {
   const { playing, targets, pack } = initial;
-  let state: State = { targets: { ...START, ...targets }, time: 0, playing, pack: pack ?? packs[0] };
+  let state: State = { targets: { feel: START, numbers: START, ...targets }, time: 0, playing, pack: pack ?? packs[0] };
   const listeners = new Set<() => void>();
   return {
     get: () => state,

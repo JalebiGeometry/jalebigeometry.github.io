@@ -38,7 +38,7 @@ export function Layout() {
           <Settings />
           <MailLink className="tool mail" label={t.thoughts}><Icon name="mail" /></MailLink>
           <ShareButton />
-          <a className="tool wide" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Icon name="instagram" /></a>
+          <a className="tool" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Icon name="instagram" /></a>
           <Menu />
         </div>
       </header>
