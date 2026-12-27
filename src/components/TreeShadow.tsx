@@ -29,28 +29,26 @@ export function TreeShadow() {
 
   return (
     <div className="tree-shadow">
-      <svg viewBox="0 0 960 420" role="img" aria-label="A child and a tree cast shadows. Four copies of the child's height reach the top of the tree, wherever the sun is.">
+      <svg viewBox="48 32 830 356" role="img" aria-label="A child and a tree cast shadows. Four copies of the child's height reach the top of the tree, wherever the sun is.">
         <circle cx={330 - 290 * Math.cos(angle)} cy={262 - 215 * Math.sin(angle)} r="26" fill="var(--orange)" />
-        <path d="M0 372H960" stroke="var(--blueprint)" strokeWidth="3" />
+        <path d="M0 372H1000" stroke="var(--blueprint)" strokeWidth="3" />
 
         <g fill="var(--blueprint)">
           <path d={`M${TREE.x - 9} ${GROUND}L${TREE.x - 5} 220H${TREE.x + 5}L${TREE.x + 9} ${GROUND}Z`} />
-          <path d="M372 68L428 100V164L372 196V228L316 196V100Z" />
-          <path d="M372 164L424 194V254L372 284L320 254V194Z" />
+          <path d="M372 68L432 102V248L372 282L312 248V102Z" />
         </g>
-        <g fill="var(--white)">
-          <circle cx={CHILD.x} cy={GROUND - 64} r="12" />
-          <path d={`M${CHILD.x - 13} ${GROUND - 48}H${CHILD.x + 13}L${CHILD.x + 9} ${GROUND - 20}V${GROUND}H${CHILD.x + 2}V${GROUND - 18}H${CHILD.x - 2}V${GROUND}H${CHILD.x - 9}V${GROUND - 20}Z`} />
-        </g>
-
         <g fill="none" stroke="var(--orange)" strokeLinejoin="round" strokeLinecap="round">
           <path d={tiles} strokeWidth="2" />
           <path d={triangle(TREE)} strokeWidth="5" />
           <path d={triangle(CHILD)} strokeWidth="5" fill="rgb(255 107 0 / .35)" />
           <path d={triangle({ x: TREE.x, height: CHILD.height })} stroke="none" fill="rgb(255 107 0 / .35)" />
         </g>
+        <g fill="var(--white)">
+          <circle cx={CHILD.x} cy={GROUND - 64} r="12" />
+          <path d={`M${CHILD.x - 13} ${GROUND - 48}H${CHILD.x + 13}L${CHILD.x + 9} ${GROUND - 20}V${GROUND}H${CHILD.x + 2}V${GROUND - 18}H${CHILD.x - 2}V${GROUND}H${CHILD.x - 9}V${GROUND - 20}Z`} />
+        </g>
       </svg>
-      <HexSlider label="Move the sun" min={28} max={66} value={sun} onChange={setSun} />
+      <HexSlider label="Move the sun" min={32} max={66} value={sun} onChange={setSun} />
     </div>
   );
 }
