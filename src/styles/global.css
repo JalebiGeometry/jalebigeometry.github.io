@@ -75,7 +75,8 @@ a { color: inherit; }
   gap: 32px;
   height: var(--top);
   padding: 0 var(--gutter);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(12px);
 }
 .brand { flex: none; }
 .brand img { display: block; height: 48px; width: auto; }
@@ -85,7 +86,6 @@ nav a { text-decoration: none; }
 .top > nav a { padding: 10px 0; white-space: nowrap; }
 .top > nav a:hover, .top .active { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .tools { display: flex; align-items: center; gap: 4px; margin-left: auto; margin-right: -8px; }
-.slot:not(:empty) { margin-right: 12px; }
 .tool { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--text); cursor: pointer; }
 .tool:hover { background: var(--line); }
 .icon { display: block; flex: none; width: 26px; height: 26px; }
@@ -190,14 +190,19 @@ nav a { text-decoration: none; }
   text-wrap: balance;
 }
 .caption { margin-top: 32px; font: 600 20px/32px var(--head); letter-spacing: var(--close); }
-.hero-copy .hex-slider { margin: 8px 0 32px; }
+.hero-copy .motion-bar { margin: 8px 0 32px; }
 .ways { display: flex; flex-wrap: wrap; gap: 16px; }
 
+.play { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 4px; background: var(--orange); color: var(--charcoal); cursor: pointer; }
+.play:hover { background: var(--text); color: var(--bg); }
+.play .icon { width: 28px; height: 28px; }
+.motion-bar { display: flex; align-items: start; gap: 20px; width: min(100%, 480px); }
+.motion-bar > div { flex: 1; padding-top: 2px; }
 .hex-slider {
   display: block;
-  width: min(100%, 320px);
+  width: 100%;
   height: 44px;
-  margin: 40px 0 0;
+  margin: 0;
   background: none;
   appearance: none;
   cursor: ew-resize;
@@ -228,24 +233,23 @@ nav a { text-decoration: none; }
 }
 .memorise :focus-visible { outline-color: var(--slate-text); }
 .memorise p { max-width: 36ch; font-size: 20px; }
-.memorise .formula { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: none; margin: 40px 0; font: 400 clamp(20px, 2.3vw, 34px)/1.4 var(--mono); }
+.formula { display: grid; grid-template-columns: repeat(7, auto); justify-content: start; justify-items: center; gap: 8px 12px; align-items: center; margin: 40px 0; font: 400 clamp(20px, 2.3vw, 34px)/1.4 var(--mono); }
 .formula b { padding: 4px 12px; font-weight: 400; }
+.formula i { font-size: .64em; font-style: normal; color: #4f5966; }
 .formula .aa { background: var(--orange); color: var(--charcoal); }
 .formula .ab { background: var(--blueprint); color: var(--white); }
 .formula .bb { background: var(--charcoal); color: var(--white); }
-.square-split svg { display: block; width: min(100%, 72svh); margin-inline: auto; }
+.square-split svg { display: block; overflow: visible; width: min(100%, 72svh); margin-inline: auto; }
 .square-split text { font-family: var(--mono); text-anchor: middle; dominant-baseline: central; fill: var(--white); }
 .square-split rect { stroke: var(--canvas); stroke-width: 4; }
 .square-split .aa rect { fill: var(--orange); }
 .square-split .aa text { fill: var(--charcoal); }
 .square-split .ab rect { fill: var(--blueprint); }
 .square-split .bb rect { fill: var(--charcoal); }
-.square-split .sides text { fill: var(--slate-text); font-size: 24px; }
+.square-split .sides text { fill: var(--slate-text); font-size: 22px; }
 .square-split .value { opacity: .72; }
-.square-split .sides .value { font-size: 18px; }
-.number-line { width: min(100%, 440px); margin: 8px auto 0; }
-.number-line .hex-slider { width: 100%; margin: 0; }
-.number-line ol { display: flex; justify-content: space-between; margin: -4px 0 0; padding: 0; list-style: none; font: 400 14px/20px var(--mono); color: #4f5966; }
+.square-split .motion-bar { margin: 8px auto 0; }
+.number-line { display: flex; justify-content: space-between; margin: -4px 0 0; padding: 0; list-style: none; font: 400 14px/20px var(--mono); color: #4f5966; }
 /* The middle of the handle goes from 14px inside one end to 14px inside the other. */
 .number-line li { position: relative; width: 28px; text-align: center; }
 .number-line li::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 10px; margin-left: -1px; background: #7d8692; }
@@ -257,7 +261,7 @@ nav a { text-decoration: none; }
 .real-life > p { margin: 24px 0 0; max-width: 60ch; font-size: 20px; }
 .tree-shadow { margin-top: 24px; }
 .tree-shadow svg { display: block; width: min(100%, 150svh); margin-inline: auto; }
-.tree-shadow .hex-slider { margin: 24px auto 0; }
+.tree-shadow .motion-bar { margin: 24px auto 0; }
 
 /* Why */
 .why { padding: 112px var(--gutter); background: var(--orange); color: var(--charcoal); }
@@ -351,19 +355,21 @@ footer img { height: auto; }
 }
 
 @media (max-width: 800px) {
+  .play { width: 44px; height: 44px; }
+  .motion-bar { gap: 12px; }
+  .motion-bar > div { padding: 0; }
   :root { --top: 60px; }
   .top { gap: 8px; padding: 0 16px; }
   .brand img { height: 40px; }
   .tools { gap: 0; }
-  .slot:not(:empty) { margin-right: 4px; }
   .hero { display: block; min-height: 0; padding: 0 var(--gutter) 48px; background: linear-gradient(var(--surface), var(--bg) 60%); }
   .coil { position: static; display: block; width: clamp(260px, 40svh, 100vw); margin: -16px 0 0 -10vw; transform: none; }
   .hero-copy { width: 100%; padding-top: 16px; }
   .caption { margin-top: 16px; font-size: 18px; line-height: 24px; min-height: 48px; }
-  .hero-copy .hex-slider { margin: 4px 0 20px; }
+  .hero-copy .motion-bar { margin: 4px 0 20px; }
   .memorise, .argument, .your-turn { grid-template-columns: minmax(0, 1fr); }
   .memorise { gap: 32px; padding-block: 64px; }
-  .memorise .formula { gap: 8px; margin: 24px 0; font-size: 18px; }
+  .formula { gap: 6px; margin: 24px 0; font-size: 18px; }
   .formula b { padding: 2px 8px; }
   .argument { gap: 24px; }
   .why { padding-block: 72px; }

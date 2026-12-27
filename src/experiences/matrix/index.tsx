@@ -1,14 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Icon } from '../../components/Icon';
-import type { BarSlot } from '../../components/Layout';
-import { t } from '../../i18n';
-import { useCopyLink } from '../../lib/useCopyLink';
+import { PlayButton } from '../../components/PlayButton';
+import { t, withLanguage } from '../../i18n';
 import type { ExperienceProps } from '../index';
 import { packs, residentAt } from './characters';
 import { ExportDialog } from './ExportDialog';
-import { Glyph, ResidentIcon } from './icons';
+import { ResidentIcon } from './icons';
 import { readLink, searchFor } from './link';
 import { NumberMatrix } from './NumberMatrix';
 import { PictureMatrix } from './PictureMatrix';
@@ -16,14 +14,12 @@ import { Stage } from './Stage';
 import { createStore, progress, timeAt, useValue, type State, type Store } from './store';
 import './matrix.css';
 
-function Transport({ store, children }: { store: Store; children: ReactNode }) {
+function Transport({ store }: { store: Store }) {
   const playing = useValue(store, (s) => s.playing);
   const amount = useValue(store, (s) => progress(s.time));
   return (
     <div className="mx-transport">
-      <button type="button" className="mx-play" aria-label={playing ? t.pause : t.run} onClick={() => store.set({ playing: !playing })}>
-        <Glyph name={playing ? 'pause' : 'play'} />
-      </button>
+      <PlayButton playing={playing} onClick={() => store.set({ playing: !playing })} />
       <input
         className="hex-slider"
         type="range"
@@ -34,7 +30,6 @@ function Transport({ store, children }: { store: Store; children: ReactNode }) {
         aria-label={t.spaceTitle}
         aria-valuetext={`${Math.round(amount * 100)}%`}
       />
-      {children}
     </div>
   );
 }
@@ -56,7 +51,6 @@ export default function MatrixExperience({ view }: ExperienceProps) {
   const [params] = useSearchParams();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const slot = useOutletContext<BarSlot>();
   const [store] = useState(() => {
     const { matrix, pack } = readLink(params, view);
     return createStore({
@@ -66,10 +60,9 @@ export default function MatrixExperience({ view }: ExperienceProps) {
     });
   });
   const [exporting, setExporting] = useState<State | null>(null);
-  const { copied, copy } = useCopyLink();
 
   // The address always holds what is chosen. Replacing it leaves the Back button alone.
-  const chosen = useValue(store, (s) => searchFor(s, view));
+  const chosen = useValue(store, (s) => withLanguage(searchFor(s, view)));
   useEffect(() => {
     if (search !== chosen) navigate({ search: chosen }, { replace: true, preventScrollReset: true });
   }, [search, chosen, navigate]);
@@ -80,20 +73,15 @@ export default function MatrixExperience({ view }: ExperienceProps) {
         <div className="mx-window">
           <Stage store={store} view={view} label={view === 'numbers' ? t.matrixNumbers : t.matrixPlay} />
         </div>
-        <Transport store={store}>
-          <button type="button" className="mx-copy" onClick={copy}>
-            <Icon name={copied ? 'done' : 'link'} /><span role="status">{copied ? t.linkCopied : t.copyLink}</span>
-          </button>
-        </Transport>
+        <Transport store={store} />
       </div>
       <div className="mx-panel">
         {view === 'numbers' ? <NumberMatrix store={store} /> : <PictureMatrix store={store} />}
         {view === 'feel' && <PackChoice store={store} />}
+        <button type="button" className="button mx-export" onClick={() => { store.set({ playing: false }); setExporting(store.get()); }}>
+          <Icon name="video" />{t.exportVideo}
+        </button>
       </div>
-      {slot && createPortal(
-        <button type="button" className="button mx-export" title={t.exportVideo} onClick={() => { store.set({ playing: false }); setExporting(store.get()); }}>
-          <Icon name="video" /><span>{t.exportVideo}</span>
-        </button>, slot)}
       {exporting && <ExportDialog state={exporting} view={view} onClose={() => setExporting(null)} />}
     </div>
   );

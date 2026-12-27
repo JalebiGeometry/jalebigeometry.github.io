@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from 'react-router';
-import { t } from '../i18n';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useMatch } from 'react-router';
+import { t, withLanguage } from '../i18n';
 import { useTheme } from '../lib/settings';
+import { useSectionLinks } from '../lib/useSectionLinks';
 import { INSTAGRAM_URL } from '../site';
 import { Icon } from './Icon';
 import { MailLink } from './MailLink';
@@ -9,13 +10,19 @@ import { Menu } from './Menu';
 import { Settings } from './Settings';
 import { ShareButton } from './ShareButton';
 
-/** What a page gets from the layout: a place in the app bar for a button of its own. */
-export type BarSlot = HTMLElement | null;
-
 export function Layout() {
-  const [slot, setSlot] = useState<BarSlot>(null);
   const item = useMatch('/catalog/:slug'); // items use the whole window, so they have no footer
   const suffix = useTheme() === 'light' ? '-on-light' : '';
+
+  // Every address names its language, so that a shared one opens in it for everyone.
+  // Not through the router, for which this would be another visit to the same page.
+  const { key } = useLocation();
+  useEffect(() => {
+    const { pathname, search, hash } = location;
+    if (search !== withLanguage(search)) history.replaceState(history.state, '', pathname + withLanguage(search) + hash);
+  }, [key]);
+  useSectionLinks();
+
   return (
     <>
       <a className="skip" href="#main">{t.skip}</a>
@@ -28,16 +35,15 @@ export function Layout() {
           <NavLink to="/catalog">{t.catalog}</NavLink>
         </nav>
         <div className="tools">
-          <div className="slot" ref={setSlot} />
-          <ShareButton />
-          <MailLink className="tool mail" label={t.thoughts}><Icon name="mail" /></MailLink>
-          <a className="tool wide" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Icon name="instagram" /></a>
           <Settings />
+          <MailLink className="tool mail" label={t.thoughts}><Icon name="mail" /></MailLink>
+          <ShareButton />
+          <a className="tool wide" href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Icon name="instagram" /></a>
           <Menu />
         </div>
       </header>
       <main id="main" tabIndex={-1}>
-        <Outlet context={slot} />
+        <Outlet />
       </main>
       {!item && (
         <footer>

@@ -39,7 +39,7 @@ npm run preview    # serve the build
 2. Copy `src/i18n/en.json` to a file named after its code, and translate the values. The build stops if a key is missing.
 3. If it has a script of its own, add a font to `src/styles/fonts.css`.
 
-Every language has its own addresses, such as `/ta/catalog/matrix`. English has no prefix.
+Every language has its own addresses, such as `/ta/catalog/matrix`. English has no prefix. The address also ends in `lang=ta`, and `?lang=ta` on any address opens it in that language.
 
 ## Addresses of the matrix
 

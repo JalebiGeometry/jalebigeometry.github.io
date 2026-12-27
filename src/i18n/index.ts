@@ -6,6 +6,12 @@ export type Strings = typeof en;
 /** The language of this page. It comes from the address, and changing it opens another address. */
 export const { language } = splitPath(location.pathname);
 
+/** Puts the language of this page in the query of an address. */
+export function withLanguage(search: string) {
+  const others = search.replace(/^\?/, '').split('&').filter((part) => part && !/^lang(=|$)/.test(part));
+  return `?${[...others, `lang=${language.code}`].join('&')}`;
+}
+
 /** The texts of this page, in its language once `loadStrings` is done. Read it while rendering, not on import. */
 export let t: Strings = en;
 

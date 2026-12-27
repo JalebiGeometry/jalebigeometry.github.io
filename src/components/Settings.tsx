@@ -12,7 +12,9 @@ export function Settings() {
   const speak = (code: string) => {
     const next = languages.find((entry) => entry.code === code)!;
     updateSettings({ language: code });
-    location.assign(`${baseOf(next)}${splitPath(location.pathname).path}${location.search}`);
+    const query = new URLSearchParams(location.search);
+    query.set('lang', code);
+    location.assign(`${baseOf(next)}${splitPath(location.pathname).path}?${decodeURIComponent(query.toString())}${location.hash}`);
   };
 
   return (

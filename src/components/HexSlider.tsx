@@ -1,22 +1,20 @@
 interface Props {
   label: string;
   value: number;
-  min?: number;
-  max?: number;
-  step?: number | 'any';
+  max: number;
   onChange: (value: number) => void;
 }
 
-/** The brand's hexagon-handled slider. */
-export function HexSlider({ label, value, min = 0, max = 100, step = 'any', onChange }: Props) {
+/** The brand's hexagon-handled slider, from 0 to `max`. */
+export function HexSlider({ label, value, max, onChange }: Props) {
   return (
     <input
       className="hex-slider"
       type="range"
       aria-label={label}
-      min={min}
+      aria-valuetext={String(Number(value.toFixed(1)))}
       max={max}
-      step={step}
+      step="any"
       value={value}
       onChange={(e) => onChange(+e.target.value)}
     />

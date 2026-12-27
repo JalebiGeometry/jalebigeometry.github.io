@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router';
 import { MailLink } from '../components/MailLink';
 import { experiences } from '../experiences';
-import { t } from '../i18n';
+import { language, t } from '../i18n';
 import { usePageTitle } from '../lib/usePageTitle';
 import { catalog, catalogPage, serialLabel, viewSearch, type CatalogItem } from '../site';
 
@@ -30,7 +30,7 @@ export function Catalog() {
           aria-label={t.search}
           placeholder={t.searchHint}
           value={query}
-          onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true, preventScrollReset: true })}
+          onChange={(e) => setParams({ ...(e.target.value && { q: e.target.value }), lang: language.code }, { replace: true, preventScrollReset: true })}
         />
       </search>
       <p className="found" role="status">
