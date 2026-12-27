@@ -8,11 +8,14 @@ import { MotionBar } from './MotionBar';
 
 const MAX_TWIST = 13; // degrees between neighbouring hexagons at 100
 
-/** What the visitor is looking at, as they twist. */
-function caption(value: number) {
-  if (value < 8) return t.caption1;
-  if (value < 45) return t.caption2;
-  return t.caption3;
+/** What the visitor is looking at, as they twist. The hidden ones keep its height the same, so that nothing jumps. */
+function Caption({ value }: { value: number }) {
+  const now = value < 8 ? 0 : value < 45 ? 1 : 2;
+  return (
+    <p className="caption">
+      {[t.caption1, t.caption2, t.caption3].map((text, i) => <span key={i} hidden={i !== now}>{text}</span>)}
+    </p>
+  );
 }
 
 export function Hero({ motion }: { motion: Motion }) {
@@ -40,7 +43,7 @@ export function Hero({ motion }: { motion: Motion }) {
       </svg>
       <div className="hero-copy">
         <h1>{t.heroTitle}</h1>
-        <p className="caption">{caption(value)}</p>
+        <Caption value={value} />
         <MotionBar motion={motion} label={t.caption2} />
         <div className="ways">
           <MailLink className="button">{t.thoughts}</MailLink>

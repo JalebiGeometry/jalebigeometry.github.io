@@ -14,6 +14,8 @@ The page makes its case through three figures: hexagons that twist into a jalebi
 
 The three sliders share one position, so moving one moves all three. Each has a play and pause button.
 
+On phones, the jalebi fills the width. Its slider comes right below it, and the title after that, so that people see the jalebi move as they drag.
+
 ## Reasons
 
 - Moving something first and reading second is the philosophy itself.
