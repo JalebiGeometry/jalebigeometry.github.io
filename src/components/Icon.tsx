@@ -8,6 +8,8 @@ const icons = {
   link: <path d="M10 14A4.5 4.5 0 0 0 16.4 14L19.7 10.7A4.5 4.5 0 0 0 13.3 4.3L12 5.6M14 10A4.5 4.5 0 0 0 7.6 10L4.3 13.3A4.5 4.5 0 0 0 10.7 19.7L12 18.4" />,
   play: <path d="M8 5L19 12L8 19Z" fill="currentColor" />,
   pause: <path d="M8.5 6V18M15.5 6V18" strokeWidth="4" />,
+  mixer: <><path d="M6 3V9M6 14V21M12 3V13M12 18V21M18 3V6M18 11V21" /><circle cx="6" cy="11.5" r="2.5" /><circle cx="12" cy="15.5" r="2.5" /><circle cx="18" cy="8.5" r="2.5" /></>,
+  volume: <path d="M3.5 9.5V14.5H7.5L12.5 19V5L7.5 9.5ZM16 8.5A5 5 0 0 1 16 15.5M18.8 5.8A9 9 0 0 1 18.8 18.2" />,
   done: <path d="M4 12.5L10 18.5L20 6.5" />,
 };
 

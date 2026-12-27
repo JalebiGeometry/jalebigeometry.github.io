@@ -4,8 +4,8 @@ import {
   AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeAudio, canEncodeVideo,
 } from 'mediabunny';
 import { HEIGHT, WIDTH, drawFrame, loadLogo } from './film';
-import { SAMPLE_RATE, composeBuffer } from './music';
-import type { Instrument } from '../../lib/settings';
+import { SAMPLE_RATE, bufferOf, mixParts, partOf } from './music';
+import type { Instrument, Volumes } from '../../lib/settings';
 import type { View } from '../../site';
 import { LOOP_SECONDS, type State } from './store';
 import type { ThemeName } from './theme';
@@ -22,7 +22,7 @@ export type Film = {
   silent: boolean;
 };
 
-export type Look = { theme: ThemeName; music: readonly Instrument[] };
+export type Look = { theme: ThemeName; music: readonly Instrument[]; volume: number; volumes: Volumes };
 
 /** Whether music can go into the video. Browsers that can't make AAC themselves, such as Firefox, download an encoder for it. */
 async function canAddMusic(codec: 'aac' | 'opus') {
@@ -40,7 +40,7 @@ async function canAddMusic(codec: 'aac' | 'opus') {
 }
 
 /** Encodes one loop in the browser. Nothing is uploaded. */
-export async function makeFilm(state: State, view: View, { theme, music }: Look, signal: AbortSignal, onProgress: (amount: number) => void): Promise<Film> {
+export async function makeFilm(state: State, view: View, { theme, music, volume, volumes }: Look, signal: AbortSignal, onProgress: (amount: number) => void): Promise<Film> {
   if (typeof VideoEncoder === 'undefined') throw new Error('unsupported');
   const logo = await loadLogo(theme);
   const width = WIDTH;
@@ -62,7 +62,8 @@ export async function makeFilm(state: State, view: View, { theme, music }: Look,
   if (track) output.addAudioTrack(track);
   await output.start();
   if (track) {
-    await track.add(await composeBuffer(music));
+    await Promise.all(music.map(partOf));
+    await track.add(bufferOf(mixParts(music, volume, volumes).sound));
     track.close();
   }
 

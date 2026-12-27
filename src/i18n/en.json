@@ -62,6 +62,8 @@
   "veena": "Veena",
   "flute": "Flute",
   "mridangam": "Mridangam",
+  "volume": "Volume",
+  "eachVolume": "Volume of Each Instrument",
   "noMusic": "No Music",
   "listen": "Listen",
   "silent": "This video has no music, because this browser could not add it.",

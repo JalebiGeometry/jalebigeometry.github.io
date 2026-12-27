@@ -62,6 +62,8 @@
   "veena": "Vina",
   "flute": "Flauta",
   "mridangam": "Mridangam",
+  "volume": "Volumen",
+  "eachVolume": "Volumen de cada instrumento",
   "noMusic": "Sin música",
   "listen": "Escuchar",
   "silent": "Este vídeo no tiene música porque este navegador no pudo añadirla.",

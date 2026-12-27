@@ -6,7 +6,7 @@
 // The music is calm, to help people focus, and follows the movement of space: the
 // melody climbs as space moves out, rests while it stays, and comes home with it.
 
-import { instruments, type Instrument } from '../../lib/settings';
+import type { Instrument, Volumes } from '../../lib/settings';
 import { BACK, LOOP_SECONDS, OUT } from './store';
 
 export const SAMPLE_RATE = 48000;
@@ -267,32 +267,47 @@ function hall([left, right]: Sound, amount: number) {
 }
 
 const players: Record<Instrument, (sound: Sound) => void> = { thampura, veena, flute, mridangam };
-/** What each instrument plays, kept so that changing the mix is quick. */
+/** What each instrument plays in the hall, kept so that changing the mix is quick. */
 const parts = new Map<Instrument, Sound>();
 
-/** One loop of some instruments together, exactly as long as the video and without a seam where it repeats. */
-export async function compose(chosen: readonly Instrument[]): Promise<Sound> {
-  const sound = silence();
-  for (const instrument of instruments.filter((name) => chosen.includes(name))) {
-    let part = parts.get(instrument);
-    if (!part) {
-      await new Promise((resolve) => setTimeout(resolve)); // give the page a turn, because this takes a moment
-      part = silence();
-      players[instrument](part);
-      parts.set(instrument, part);
-    }
-    part.forEach((side, channel) => side.forEach((value, i) => { sound[channel][i] += value; }));
+/** One loop of an instrument, exactly as long as the video and without a seam where it repeats. */
+export async function partOf(instrument: Instrument): Promise<Sound> {
+  let part = parts.get(instrument);
+  if (!part) {
+    await new Promise((resolve) => setTimeout(resolve)); // give the page a turn, because this takes a moment
+    part = silence();
+    players[instrument](part);
+    hall(part, 0.28);
+    parts.set(instrument, part);
   }
-  hall(sound, 0.28);
-  let peak = 0;
-  for (const side of sound) for (const value of side) peak = Math.max(peak, Math.abs(value));
-  for (const side of sound) for (let i = 0; i < LENGTH; i++) side[i] *= 0.7 / (peak || 1);
-  return sound;
+  return part;
 }
 
-/** The same, ready to play or to encode. */
-export async function composeBuffer(chosen: readonly Instrument[]): Promise<AudioBuffer> {
+/** What to multiply a part by, given the volume of all the music and its own. Hearing is not linear, so it is squared. */
+const levelOf = (volume: number, own: number) => 0.92 * ((volume / 100) * (own / 100)) ** 2;
+
+/** Mixes parts at the volumes that were chosen. If the sum is too loud, all of it is turned down, so that it never distorts. */
+export function mixParts(chosen: readonly Instrument[], volume: number, volumes: Volumes): { sound: Sound; levels: Map<Instrument, number> } {
+  const sound = silence();
+  const levels = new Map(chosen.map((name) => [name, levelOf(volume, volumes[name])]));
+  let peak = 0;
+  sound.forEach((side, channel) => {
+    for (const [name, level] of levels) {
+      const part = parts.get(name)![channel];
+      for (let i = 0; i < LENGTH; i++) side[i] += part[i] * level;
+    }
+    for (let i = 0; i < LENGTH; i++) peak = Math.max(peak, Math.abs(side[i]));
+  });
+  const turn = Math.min(1, 0.85 / peak);
+  if (turn < 1) {
+    for (const side of sound) for (let i = 0; i < LENGTH; i++) side[i] *= turn;
+    for (const [name, level] of levels) levels.set(name, level * turn);
+  }
+  return { sound, levels };
+}
+
+export function bufferOf(sound: Sound): AudioBuffer {
   const buffer = new AudioBuffer({ length: LENGTH, numberOfChannels: 2, sampleRate: SAMPLE_RATE });
-  (await compose(chosen)).forEach((side, channel) => buffer.copyToChannel(side, channel));
+  sound.forEach((side, channel) => buffer.copyToChannel(side, channel));
   return buffer;
 }

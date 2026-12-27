@@ -62,6 +62,8 @@
   "veena": "비나",
   "flute": "플루트",
   "mridangam": "므리당감",
+  "volume": "음량",
+  "eachVolume": "악기별 음량",
   "noMusic": "음악 없음",
   "listen": "듣기",
   "silent": "이 브라우저에서 음악을 넣지 못해 이 동영상에는 음악이 없습니다.",

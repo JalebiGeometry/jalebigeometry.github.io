@@ -62,6 +62,8 @@
   "veena": "维纳琴",
   "flute": "竹笛",
   "mridangam": "姆里丹加鼓",
+  "volume": "音量",
+  "eachVolume": "每种乐器的音量",
   "noMusic": "无音乐",
   "listen": "试听",
   "silent": "此浏览器无法添加音乐，所以这个视频没有音乐。",

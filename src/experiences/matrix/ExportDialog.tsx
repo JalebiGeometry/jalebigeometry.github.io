@@ -16,13 +16,21 @@ type Status =
   | { step: 'done'; film: Film }
   | { step: 'failed'; unsupported: boolean };
 
+/** Plays with sound if the browser allows it so long after the press, and without otherwise. */
+function playFilm(video: HTMLVideoElement | null) {
+  video?.play().catch(() => {
+    video.muted = true;
+    video.play().catch(() => {});
+  });
+}
+
 /** Asks for the colours and the music, and makes the video. With remembered choices it starts at once. */
 export function ExportDialog({ state, view, onClose }: { state: State; view: View; onClose(): void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const still = useRef<HTMLCanvasElement>(null);
   const work = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<Status>({ step: 'choose' });
-  const { exportTheme: theme, music } = useSettings();
+  const { exportTheme: theme, music, volume, volumes } = useSettings();
   const { copied, copy } = useCopyLink();
 
   useEffect(() => {
@@ -53,7 +61,7 @@ export function ExportDialog({ state, view, onClose }: { state: State; view: Vie
     setStatus({ step: 'making', amount: 0 });
     try {
       const { makeFilm } = await import('./encode');
-      const made = await makeFilm(state, view, { theme, music }, controller.signal, (amount) => setStatus({ step: 'making', amount }));
+      const made = await makeFilm(state, view, { theme, music, volume, volumes }, controller.signal, (amount) => setStatus({ step: 'making', amount }));
       if (controller.signal.aborted) URL.revokeObjectURL(made.url);
       else setStatus({ step: 'done', film: made });
     } catch (error) {
@@ -77,26 +85,24 @@ export function ExportDialog({ state, view, onClose }: { state: State; view: Vie
         <button type="button" className="mx-close" aria-label={t.close} onClick={() => dialog.current!.close()}><Glyph name="close" /></button>
       </div>
 
-      <div className="mx-preview">
-        {film
-          ? <video src={film.url} loop playsInline controls ref={(video) => {
-              // With sound if the browser allows it so long after the press, and without otherwise.
-              video?.play().catch(() => {
-                video.muted = true;
-                video.play().catch(() => {});
-              });
-            }} />
-          : <canvas ref={still} role="img" aria-label={t.exportVideo} />}
+      <div className="mx-look">
+        <div className="mx-preview">
+          {film
+            ? <video ref={playFilm} src={film.url} loop playsInline controls />
+            : <canvas ref={still} role="img" aria-label={t.exportVideo} />}
+        </div>
+        {status.step !== 'making' && (
+          <ThemeChoice label={t.exportTheme} options={['dark', 'light']} value={theme} onChange={(next) => {
+            if (next === theme) return;
+            updateSettings({ exportTheme: next });
+            setStatus({ step: 'choose' });
+          }} />
+        )}
       </div>
 
       <div className="mx-dialog-body">
         {status.step !== 'making' && (
           <>
-            <ThemeChoice label={t.exportTheme} options={['dark', 'light']} value={theme} onChange={(next) => {
-              if (next === theme) return;
-              updateSettings({ exportTheme: next });
-              setStatus({ step: 'choose' });
-            }} />
             <MusicChoice onChange={() => setStatus({ step: 'choose' })} />
             <Remember />
           </>
