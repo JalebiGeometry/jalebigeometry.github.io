@@ -3,7 +3,7 @@ import { t } from '../../i18n';
 import { Glyph } from './icons';
 import { nearest } from './link';
 import { LockButton } from './LockButton';
-import { format, moveColumn, type Matrix } from './math';
+import { moveColumn, type Matrix } from './math';
 import { ARRIVED, LIMIT, NUMBER_STEP, useValue, type Store } from './store';
 
 const columns = [
@@ -87,7 +87,6 @@ export function NumberMatrix({ store }: { store: Store }) {
           return <Entry key={key} id={id} label={`${t[name]}, ${row ? 'Y' : 'X'}`} value={matrix[key]} follows={locked && id === 'y'} onChange={(value, by) => set(id, key, value, by)} />;
         }))}
       </div>
-      <p className="mx-range">{format(-LIMIT)} … {format(LIMIT)}</p>
     </div>
   );
 }

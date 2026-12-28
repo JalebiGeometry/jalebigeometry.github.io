@@ -1,6 +1,6 @@
 # 0020. Show explanations on request, and the logo at the origin
 
-- **Status:** Accepted
+- **Status:** Accepted. What the text says is now decided in [0021](0021-explain-the-idea-and-name-the-tabs-by-it.md)
 - **Date:** 2026-12-28
 - **Decided by:** Owner. The info button and the simplified logo were suggested.
 

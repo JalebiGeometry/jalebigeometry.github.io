@@ -50,8 +50,8 @@ export function Catalog() {
                   <h2><Link to={path}>{t[item.title]}</Link></h2>
                   <p>{t[item.summary]}</p>
                   <div className="ways">
-                    <Link className="button" to={path}>{t.play}</Link>
-                    <Link className="button quiet" to={`${path}${viewSearch.numbers}`}>{t.numbers}</Link>
+                    <Link className="button" to={path}>{t.withPictures}</Link>
+                    <Link className="button quiet" to={`${path}${viewSearch.numbers}`}>{t.withNumbers}</Link>
                   </div>
                 </div>
               </li>

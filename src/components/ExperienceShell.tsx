@@ -18,12 +18,12 @@ export function ExperienceShell({ item, view, children }: { item: CatalogItem; v
             <h1>{t[item.title]}</h1>
             <button type="button" aria-expanded={open} aria-controls="about" aria-label={t.about} title={t.about} onClick={() => setOpen(!open)}><Icon name="info" /></button>
           </div>
-          <p id="about" hidden={!open}>{item.about[view].map((key) => t[key]).join(' ')}</p>
+          <p id="about" hidden={!open}>{t[item.about]}</p>
         </div>
         <nav className="tabs" aria-label={t[item.title]}>
           {views.map((tab) => (
             <Link key={tab} to={{ search: viewSearch[tab] }} replace preventScrollReset aria-current={tab === view ? 'page' : undefined}>
-              {tab === 'feel' ? t.play : t.numbers}
+              {tab === 'feel' ? t.withPictures : t.withNumbers}
             </Link>
           ))}
         </nav>

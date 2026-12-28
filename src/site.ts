@@ -10,7 +10,7 @@ export const FEEDBACK_EMAIL = 'hello@jalebigeometry.in';
 
 export const INSTAGRAM_URL = 'https://www.instagram.com/jalebigeometry';
 
-/** Every item has two tabs: "feel" plays with characters, "numbers" with values. */
+/** Every item has two tabs: "feel" shows the idea with pictures, "numbers" with values. */
 export type View = 'feel' | 'numbers';
 
 /** What each tab adds to an item's address. */
@@ -30,8 +30,8 @@ export interface CatalogItem {
   title: Key;
   /** One line in the catalog. */
   summary: Key;
-  /** A few short sentences about each tab, which people can open. */
-  about: Record<View, Key[]>;
+  /** The idea in a few short sentences, which people can open. It is not about how to use the page. */
+  about: Key;
   /** Extra words people might search for, in English. */
   keywords: string[];
 }
@@ -44,7 +44,7 @@ export const catalog: CatalogItem[] = [
     serial: 1,
     title: 'matrixTitle',
     summary: 'matrixSummary',
-    about: { feel: ['matrixPlay', 'lockText'], numbers: ['matrixNumbers', 'lockText'] },
+    about: 'matrixAbout',
     keywords: ['matrix', 'matrices', 'space', 'linear algebra', 'transformation', 'rotation', 'scaling', 'shear', 'reflection',
       'unit vectors', 'basis', 'grid', 'animals', 'cat', 'hen', 'shapes'],
   },
