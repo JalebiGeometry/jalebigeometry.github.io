@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import type { View } from '../../site';
 import { packs, type Pack } from './characters';
-import type { Matrix } from './math';
+import { isSquare, type Matrix } from './math';
 
 export type State = {
   /** The matrix of each view. Its columns say where the two unit vectors go. */
   targets: Record<View, Matrix>;
+  /** Only the first unit vector can be moved. The other follows at a right angle, equally long. */
+  locked: boolean;
   /** Position in the loop, from 0 to 1. */
   time: number;
   playing: boolean;
@@ -51,7 +53,10 @@ const START: Matrix = { a: 0, b: 2, c: -2, d: 0 };
 
 export function createStore(initial: { playing: boolean; targets?: Partial<State['targets']>; pack?: Pack | null }): Store {
   const { playing, targets, pack } = initial;
-  let state: State = { targets: { feel: START, numbers: START, ...targets }, time: 0, playing, pack: pack ?? packs[0] };
+  const all = { feel: START, numbers: START, ...targets };
+  // A shared matrix opens as it was shared, so without a right angle there is no lock.
+  const locked = isSquare(all.feel) && isSquare(all.numbers);
+  let state: State = { targets: all, locked, time: 0, playing, pack: pack ?? packs[0] };
   const listeners = new Set<() => void>();
   return {
     get: () => state,

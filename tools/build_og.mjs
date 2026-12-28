@@ -31,8 +31,8 @@ function space(names, turn, stretch) {
 
 const pictures = {
   home: jalebi,
-  catalog: space([['mouse', 'kitten', 'bear'], ['owl', 'hen', 'dog'], ['penguin', 'tortoise', 'cat']], 0, 1.15),
-  matrix: space([['mouse', 'kitten', 'bear'], ['owl', 'hen', 'dog'], ['penguin', 'tortoise', 'cat']], -24, 1.3),
+  catalog: space([['mouse', 'kitten', 'bear'], ['owl', 'hen', 'dog'], ['penguin', 'logo', 'cat']], 0, 1.15),
+  matrix: space([['mouse', 'kitten', 'bear'], ['owl', 'hen', 'dog'], ['penguin', 'logo', 'cat']], -24, 1.3),
 };
 
 mkdirSync(`${root}public/og`, { recursive: true });

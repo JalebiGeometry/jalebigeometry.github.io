@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../lib/settings';
 import type { View } from '../../site';
-import { between, type Matrix } from './math';
+import { between, glide, type Matrix } from './math';
 import { RANGE, drawScene } from './scene';
 import { LOOP_SECONDS, cheerAt, progress, type Store } from './store';
 import { themes } from './theme';
@@ -35,15 +35,8 @@ export function Stage({ store, view, label }: { store: Store; view: View; label:
       let gliding = false;
       if (shown && !playing && !calm) {
         const from: Matrix = shown;
-        const step = 1 - Math.exp(-passed / 110);
-        const next = { ...wanted };
-        for (const key of KEYS) {
-          const gap = wanted[key] - from[key];
-          if (Math.abs(gap) < 0.002) continue;
-          next[key] = from[key] + gap * step;
-          gliding = true;
-        }
-        shown = next;
+        gliding = KEYS.some((key) => Math.abs(wanted[key] - from[key]) >= 0.002);
+        shown = gliding ? glide(from, wanted, 1 - Math.exp(-passed / 110)) : wanted;
       } else {
         shown = wanted;
       }

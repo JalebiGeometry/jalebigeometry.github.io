@@ -9,6 +9,9 @@ const icons = {
   pause: <path d="M8.5 6V18M15.5 6V18" strokeWidth="4" />,
   mixer: <><path d="M6 3V9M6 14V21M12 3V13M12 18V21M18 3V6M18 11V21" /><circle cx="6" cy="11.5" r="2.5" /><circle cx="12" cy="15.5" r="2.5" /><circle cx="18" cy="8.5" r="2.5" /></>,
   volume: <path d="M3.5 9.5V14.5H7.5L12.5 19V5L7.5 9.5ZM16 8.5A5 5 0 0 1 16 15.5M18.8 5.8A9 9 0 0 1 18.8 18.2" />,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11V16.5M12 7.5V7.6" /></>,
+  locked: <path d="M5 11H19V20.5H5ZM8 11V7.5A4 4 0 0 1 16 7.5V11" />,
+  unlocked: <path d="M5 11H19V20.5H5ZM8 11V7A4 4 0 0 1 15.6 5.3" />,
   done: <path d="M4 12.5L10 18.5L20 6.5" />,
 };
 

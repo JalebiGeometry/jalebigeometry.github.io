@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../../i18n';
 import { residentAt } from './characters';
 import { Glyph, ResidentIcon } from './icons';
-import { format, type Point } from './math';
+import { LockButton } from './LockButton';
+import { format, moveColumn, type Point } from './math';
 import { useValue, type Store } from './store';
 
 const columns = [
@@ -20,6 +21,7 @@ const steps = [-2, -1, 0, 1, 2];
 export function PictureMatrix({ store }: { store: Store }) {
   const pack = useValue(store, (s) => s.pack);
   const target = useValue(store, (s) => s.targets.feel);
+  const locked = useValue(store, (s) => s.locked);
   const [open, setOpen] = useState<Column | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLDivElement>(null);
@@ -43,8 +45,8 @@ export function PictureMatrix({ store }: { store: Store }) {
   }, [open]);
 
   const choose = (column: Column, p: Point) => {
-    const { targets } = store.get();
-    const feel = column === 'x' ? { ...targets.feel, a: p.x, b: p.y } : { ...targets.feel, c: p.x, d: p.y };
+    const { targets, locked } = store.get();
+    const feel = moveColumn(targets.feel, column, p, locked);
     store.set({ targets: { ...targets, feel }, time: 0, playing: true });
     close(column);
   };
@@ -63,6 +65,7 @@ export function PictureMatrix({ store }: { store: Store }) {
                 ref={(el) => { buttons.current[id] = el; }}
                 type="button"
                 className="mx-choice"
+                disabled={locked && id === 'y'} // it follows the first one
                 aria-expanded={open === id}
                 aria-label={`${t[name]} → ${say(goes[id])}`}
                 onClick={() => {
@@ -72,11 +75,12 @@ export function PictureMatrix({ store }: { store: Store }) {
                 }}
               >
                 <ResidentIcon resident={to} />
-                <Glyph name="open" />
+                {!(locked && id === 'y') && <Glyph name="open" />}
               </button>
             </div>
           );
         })}
+        <LockButton store={store} onToggle={() => setOpen(null)} />
       </div>
 
       {open && (

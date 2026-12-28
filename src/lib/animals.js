@@ -28,8 +28,8 @@ export const animals = {
   chick: `<g transform="scale(.8)"><path d="M0-15Q-6-20-3-23M0-15Q2-22 6-21" fill="none" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round"/>`
     + face(CHARCOAL, WHITE, `<circle cy="3" r="17" stroke="${WHITE}"/>`, beak) + '</g>',
 
-  tortoise: face(SLATE, WHITE, '<path d="M-14 9Q-14-13 4-13Q22-13 22 9Z"/><path d="M-9 9V16H-2V9M17 9V16H10V9"/><path d="M-12 9Q-25 10-25 0Q-25-7-18-7Q-12-7-12 0Z"/>',
-    '<path d="M-14 9H22M-3 0L4-6L11 0L8 9H0ZM-3 0L-11-2M11 0L19-2M4-6V-12"/>', [[-19, -1]]),
+  /** At the centre of space, where nobody lives. The same as LOGO in src/experiences/matrix/characters.ts. */
+  logo: `<path d="M0.0 -22.1L19.2 -11.1L19.2 11.1L0.0 22.1L-19.2 11.1L-19.2 -11.1ZM0.0 -22.1L0.0 -12.4M0.0 -12.4C2.2 -12.2 4.2 -11.3 5.8 -10.1C7.5 -8.9 8.7 -7.2 9.5 -5.5C10.2 -3.7 10.4 -1.8 10.2 0.0C9.9 1.8 9.2 3.4 8.2 4.7C7.1 6.0 5.8 7.0 4.4 7.5C2.9 8.1 1.4 8.2 0.0 8.0C-1.4 7.7 -2.6 7.1 -3.6 6.3C-4.6 5.4 -5.3 4.3 -5.6 3.2C-6.0 2.1 -6.0 1.0 -5.7 0.0C-5.5 -1.0 -5.0 -1.9 -4.3 -2.5C-3.7 -3.1 -2.9 -3.5 -2.1 -3.7C-1.4 -3.8 -0.6 -3.8 0.0 -3.5C0.6 -3.3 1.1 -2.9 1.4 -2.4C1.7 -1.9 1.8 -1.4 1.8 -1.0C1.7 -0.6 1.5 -0.2 1.3 0.0" fill="${CHARCOAL}" stroke="${ORANGE}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`,
   frog: face(SLATE, WHITE, '<circle cx="-10" cy="-11" r="7"/><circle cx="10" cy="-11" r="7"/><ellipse cy="3" rx="20" ry="14"/>',
     '<path d="M-12 6Q0 14 12 6"/>', pair(10, -11)),
   bear: face(SLATE, WHITE, '<circle cx="-13" cy="-12" r="7"/><circle cx="13" cy="-12" r="7"/><circle cy="2" r="18"/>',

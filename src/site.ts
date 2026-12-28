@@ -30,8 +30,8 @@ export interface CatalogItem {
   title: Key;
   /** One line in the catalog. */
   summary: Key;
-  /** What each tab invites people to do. */
-  invite: Record<View, Key>;
+  /** A few short sentences about each tab, which people can open. */
+  about: Record<View, Key[]>;
   /** Extra words people might search for, in English. */
   keywords: string[];
 }
@@ -44,7 +44,7 @@ export const catalog: CatalogItem[] = [
     serial: 1,
     title: 'matrixTitle',
     summary: 'matrixSummary',
-    invite: { feel: 'matrixPlay', numbers: 'matrixNumbers' },
+    about: { feel: ['matrixPlay', 'lockText'], numbers: ['matrixNumbers', 'lockText'] },
     keywords: ['matrix', 'matrices', 'space', 'linear algebra', 'transformation', 'rotation', 'scaling', 'shear', 'reflection',
       'unit vectors', 'basis', 'grid', 'animals', 'cat', 'hen', 'shapes'],
   },

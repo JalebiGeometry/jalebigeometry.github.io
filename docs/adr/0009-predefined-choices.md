@@ -32,5 +32,6 @@ Both tabs start with [0, 2] and [−2, 0], a quarter turn with a doubling, which
 ## Consequences
 
 - People can still flatten space, by sending both to the same line. That is a real result, so it is allowed.
+- Since [0019](0019-one-input-at-a-time.md) this needs the lock to be off first.
 - Animals and shapes keep their form while space bends, so that they stay recognisable. Only their positions follow the matrix.
 - This departs from the brand guide, which still lists the removed features.
