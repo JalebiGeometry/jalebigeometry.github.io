@@ -33,7 +33,7 @@ The [decision records](docs/adr/README.md) give the reasons behind the site, and
 ## Add a catalog item
 
 1. Add an entry to `catalog` in `src/site.ts`, with the next serial number. Its texts go in every file in `src/i18n/`.
-2. Create `src/experiences/<slug>/index.tsx`. Its default export receives `view`: `feel` for the Play tab, `numbers` for the Numbers tab.
+2. Create `src/experiences/<slug>/index.tsx`. Its default export receives `view`: `feel` for the With Pictures tab, `numbers` for the With Numbers tab.
 3. Register it, with a thumbnail, in `src/experiences/index.ts`.
 4. Add its preview picture to `tools/build_og.mjs` and run it.
 
