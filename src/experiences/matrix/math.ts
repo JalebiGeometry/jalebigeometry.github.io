@@ -36,6 +36,37 @@ const mix = (m: Matrix, n: Matrix, t: number): Matrix => ({
   d: m.d + (n.d - m.d) * t,
 });
 
+/** Whether the two unit vectors stay at a right angle, equally long and in the same order, so that space only turns and grows. */
+export const isSquare = ({ a, b, c, d }: Matrix) => (a !== 0 || b !== 0) && c === (-b || 0) && d === a;
+
+/** Moves one unit vector. When locked, the other one follows, a quarter turn ahead or behind. */
+export function moveColumn(m: Matrix, column: 'x' | 'y', { x, y }: Point, locked: boolean): Matrix {
+  if (column === 'x') return locked ? { a: x, b: y, c: -y || 0, d: x } : { ...m, a: x, b: y };
+  return locked ? { a: y, b: -x || 0, c: x, d: y } : { ...m, c: x, d: y };
+}
+
+/** The nearest thing to m with a right angle: the first unit vector stays, unless it is gone. */
+export function squareUp(m: Matrix): Matrix {
+  if (m.a || m.b) return moveColumn(m, 'x', { x: m.a, y: m.b }, true);
+  if (m.c || m.d) return moveColumn(m, 'y', { x: m.c, y: m.d }, true);
+  return IDENTITY;
+}
+
+/** Part of the way from one matrix to another. If both only turn and grow, it turns, instead of passing through a point. */
+export function glide(from: Matrix, to: Matrix, t: number): Matrix {
+  const near = (p: number, q: number) => Math.abs(p - q) < 1e-6;
+  const turns = (m: Matrix) => near(m.a, m.d) && near(m.b, -m.c);
+  if (!turns(from) || !turns(to)) return mix(from, to, t);
+  const start = Math.atan2(from.b, from.a);
+  let turn = Math.atan2(to.b, to.a) - start;
+  if (turn > Math.PI) turn -= 2 * Math.PI;
+  if (turn < -Math.PI) turn += 2 * Math.PI;
+  const size = Math.hypot(from.a, from.b) * (1 - t) + Math.hypot(to.a, to.b) * t;
+  const a = size * Math.cos(start + turn * t);
+  const b = size * Math.sin(start + turn * t);
+  return { a, b, c: -b, d: a };
+}
+
 /** The angle of the rotation in m = rotation × stretch. Only meaningful when det(m) ≥ 0. */
 const turnOf = (m: Matrix) => Math.atan2(m.b - m.c, m.a + m.d);
 

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { t } from '../../i18n';
 import { Glyph } from './icons';
 import { nearest } from './link';
-import { format, type Matrix } from './math';
+import { LockButton } from './LockButton';
+import { format, moveColumn, type Matrix } from './math';
 import { ARRIVED, LIMIT, NUMBER_STEP, useValue, type Store } from './store';
 
 const columns = [
@@ -10,8 +11,13 @@ const columns = [
   { id: 'y', name: 'yVector', arrow: 'up', rows: ['c', 'd'] },
 ] as const;
 
-/** One number, to type or to step through. What is typed counts as soon as it makes sense. */
-function Entry({ id, label, value, onChange }: { id: string; label: string; value: number; onChange(value: number): void }) {
+function stepped(value: number, by: 1 | -1) {
+  const steps = value / NUMBER_STEP;
+  return nearest((by > 0 ? Math.floor(steps) + 1 : Math.ceil(steps) - 1) * NUMBER_STEP, 'numbers');
+}
+
+/** One number, to type or to step through, unless it follows the others. What is typed counts as soon as it makes sense. */
+function Entry({ id, label, value, follows, onChange }: { id: string; label: string; value: number; follows: boolean; onChange(value: number, by?: 1 | -1): void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const type = (text: string) => {
     setDraft(text);
@@ -19,17 +25,17 @@ function Entry({ id, label, value, onChange }: { id: string; label: string; valu
   };
   const step = (by: 1 | -1) => {
     setDraft(null);
-    const steps = value / NUMBER_STEP;
-    onChange(nearest((by > 0 ? Math.floor(steps) + 1 : Math.ceil(steps) - 1) * NUMBER_STEP, 'numbers'));
+    onChange(stepped(value, by), by);
   };
   return (
-    <div className={`mx-entry mx-column-${id}`} role="group" aria-label={label}>
-      <button type="button" aria-label={`${t.more}: ${label}`} disabled={value >= LIMIT} onClick={() => step(1)}><Glyph name="plus" /></button>
+    <div className={`mx-entry mx-column-${id}${follows ? ' follows' : ''}`} role="group" aria-label={label}>
+      <button type="button" aria-label={`${t.more}: ${label}`} disabled={follows || value >= LIMIT} onClick={() => step(1)}><Glyph name="plus" /></button>
       <input
         type="number" // the only kind for which iPhones show digits together with a minus sign
         min={-LIMIT}
         max={LIMIT}
         step="any"
+        disabled={follows}
         aria-label={label}
         value={draft ?? value}
         onChange={(e) => type(e.target.value)}
@@ -43,7 +49,7 @@ function Entry({ id, label, value, onChange }: { id: string; label: string; valu
           step(by);
         }}
       />
-      <button type="button" aria-label={`${t.less}: ${label}`} disabled={value <= -LIMIT} onClick={() => step(-1)}><Glyph name="minus" /></button>
+      <button type="button" aria-label={`${t.less}: ${label}`} disabled={follows || value <= -LIMIT} onClick={() => step(-1)}><Glyph name="minus" /></button>
     </div>
   );
 }
@@ -51,20 +57,34 @@ function Entry({ id, label, value, onChange }: { id: string; label: string; valu
 /** The matrix in numbers. Each column is where one unit vector lands. */
 export function NumberMatrix({ store }: { store: Store }) {
   const matrix = useValue(store, (s) => s.targets.numbers);
-  const set = (key: keyof Matrix, value: number) => {
-    const { targets } = store.get();
-    store.set({ targets: { ...targets, numbers: { ...targets.numbers, [key]: value } }, time: ARRIVED, playing: false });
+  const locked = useValue(store, (s) => s.locked);
+  const set = (column: 'x' | 'y', key: keyof Matrix, value: number, by?: 1 | -1) => {
+    const { targets, locked } = store.get();
+    const change = (to: number) => {
+      const { a, b, c, d }: Matrix = Object.assign({}, targets.numbers, { [key]: to });
+      return column === 'x' ? { x: a, y: b } : { x: c, y: d };
+    };
+    let p = change(value);
+    if (locked && !p.x && !p.y) {
+      // This would shrink all of space to a point, which has no right angle. Steps skip it, and typing waits for more.
+      if (!by) return;
+      p = change(stepped(value, by));
+    }
+    store.set({ targets: { ...targets, numbers: moveColumn(targets.numbers, column, p, locked) }, time: ARRIVED, playing: false });
   };
 
   return (
     <div className="mx-numbers">
       {columns.map(({ id, name, arrow }) => (
-        <p key={id} className={`mx-column-${id}`}><Glyph name={arrow} />{t[name]}</p>
+        <Fragment key={id}>
+          {id === 'y' && <LockButton store={store} />}
+          <p className={`mx-column-${id}`}><Glyph name={arrow} />{t[name]}</p>
+        </Fragment>
       ))}
       <div className="mx-matrix">
         {[0, 1].flatMap((row) => columns.map(({ id, name, rows }) => {
           const key = rows[row];
-          return <Entry key={key} id={id} label={`${t[name]}, ${row ? 'Y' : 'X'}`} value={matrix[key]} onChange={(value) => set(key, value)} />;
+          return <Entry key={key} id={id} label={`${t[name]}, ${row ? 'Y' : 'X'}`} value={matrix[key]} follows={locked && id === 'y'} onChange={(value, by) => set(id, key, value, by)} />;
         }))}
       </div>
       <p className="mx-range">{format(-LIMIT)} … {format(LIMIT)}</p>

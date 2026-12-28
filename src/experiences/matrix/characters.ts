@@ -38,9 +38,6 @@ const chick: Character = [
   ...face('hollow', 'second', [ellipse(0, 3, 17)], 'M-5 4H5L0 10Z', undefined, 'second'),
 ];
 
-const tortoise = slateFace(
-  ['M-14 9Q-14-13 4-13Q22-13 22 9Z', 'M-9 9V16H-2V9M17 9V16H10V9', 'M-12 9Q-25 10-25 0Q-25-7-18-7Q-12-7-12 0Z'],
-  'M-14 9H22M-3 0L4-6L11 0L8 9H0ZM-3 0L-11-2M11 0L19-2M4-6V-12', [[-19, -1]]);
 const frog = slateFace([ellipse(-10, -11, 7), ellipse(10, -11, 7), ellipse(0, 3, 20, 14)], 'M-12 6Q0 14 12 6', pair(10, -11));
 const bear = slateFace([ellipse(-13, -12, 7), ellipse(13, -12, 7), ellipse(0, 2, 18)], `${ellipse(0, 8, 8, 6)}M-2 6H2`);
 const rabbit = slateFace([ellipse(-7, -14, 5, 11), ellipse(7, -14, 5, 11), ellipse(0, 5, 15)],
@@ -108,7 +105,6 @@ const circle = nested(ellipse(0, 0, 18), ellipse(0, 0, 10));
 const cross = nested('M-7-19H7V-7H19V7H7V19H-7V7H-19V-7H-7Z', 'M0-12V12M-12 0H12');
 const drop = nested('M0-21Q17-2 17 5A17 16 0 0 1-17 5Q-17-2 0-21Z', 'M0-9Q9 1 9 6A9 8 0 0 1-9 6Q-9 1 0-9Z');
 const arrow = nested('M0-21L19 0H8V19H-8V0H-19Z', 'M0-11V11M-7-4L0-11L7-4');
-const coil = nested(polygon(6, 21), 'M0-13L11-6.5V6.5L0 13L-11 6.5V-3L0-7L6-3V3L0 6');
 const heart = nested('M0 19Q-21 4-19-8Q-15-19-5-16Q-1-14 0-10Q1-14 5-16Q15-19 19-8Q21 4 0 19Z', 'M0 10Q-11 1-10-6Q-6-11-1-5L0-3L1-5Q6-11 10-6Q11 1 0 10Z');
 const moon = nested('M5-20A20 20 0 1 0 17 13A17 17 0 0 1 5-20Z', 'M-4-11A12 12 0 0 0 3 12');
 const octagon = nested('M-8-19H8L19-8V8L8 19H-8L-19 8V-8Z', 'M-4.5-10.5H4.5L10.5-4.5V4.5L4.5 10.5H-4.5L-10.5 4.5V-4.5Z');
@@ -122,6 +118,12 @@ const hourglass = nested('M-16-19H16L4 0L16 19H-16L-4 0Z', 'M-7-13H7L0-3ZM-7 13H
 const sun = nested(polygon(8, 22, 15), ellipse(0, 0, 8));
 const eye = nested('M-22 0Q0-24 22 0Q0 24-22 0Z', ellipse(0, 0, 6));
 
+/** The logo, as simple as in the browser tab. Its path is that of public/logo/favicon.svg at 0.27 of the size. */
+export const LOGO: Character = [{
+  d: 'M0.0 -22.1L19.2 -11.1L19.2 11.1L0.0 22.1L-19.2 11.1L-19.2 -11.1ZM0.0 -22.1L0.0 -12.4M0.0 -12.4C2.2 -12.2 4.2 -11.3 5.8 -10.1C7.5 -8.9 8.7 -7.2 9.5 -5.5C10.2 -3.7 10.4 -1.8 10.2 0.0C9.9 1.8 9.2 3.4 8.2 4.7C7.1 6.0 5.8 7.0 4.4 7.5C2.9 8.1 1.4 8.2 0.0 8.0C-1.4 7.7 -2.6 7.1 -3.6 6.3C-4.6 5.4 -5.3 4.3 -5.6 3.2C-6.0 2.1 -6.0 1.0 -5.7 0.0C-5.5 -1.0 -5.0 -1.9 -4.3 -2.5C-3.7 -3.1 -2.9 -3.5 -2.1 -3.7C-1.4 -3.8 -0.6 -3.8 0.0 -3.5C0.6 -3.3 1.1 -2.9 1.4 -2.4C1.7 -1.9 1.8 -1.4 1.8 -1.0C1.7 -0.6 1.5 -0.2 1.3 0.0',
+  fill: 'hollow', stroke: 'orange', width: 3.6,
+}];
+
 /** Someone, or something, that lives at one point of space. */
 export type Resident = { name: string; art: Character; size?: number };
 
@@ -131,7 +133,7 @@ export type Pack = {
   mode: 'animal' | 'shape';
   /**
    * Five rows from the top. The two unit vectors stand to the right of and above
-   * the centre, which never moves. Everyone is different, so that a visitor can
+   * the centre, where the logo is and which never moves. Everyone is different, so that a visitor can
    * name a place in space by who lives there.
    */
   grid: Resident[][];
@@ -150,7 +152,7 @@ export const packs: Pack[] = [
     grid: [
       [...named({ Frog: frog, Mouse: mouse }), small('Kitten', kitten), ...named({ Koala: koala, Fox: fox })],
       named({ Pig: pig, Owl: owl, Hen: hen, Dog: dog, Panda: panda }),
-      [small('Chick', chick), ...named({ Lion: lion, Tortoise: tortoise, Cat: cat, Elephant: elephant })],
+      [small('Chick', chick), ...named({ Lion: lion, Logo: LOGO, Cat: cat, Elephant: elephant })],
       named({ Penguin: penguin, Cow: cow, Bear: bear, Rabbit: rabbit, Horse: horse }),
       named({ Sheep: sheep, Fish: fish, Octopus: octopus, Monkey: monkey, Tiger: tiger }),
     ],
@@ -162,7 +164,7 @@ export const packs: Pack[] = [
     grid: [
       [...named({ Star: star, Circle: circle }), small('Small square', outline(SQUARE, 'orange')), ...named({ Heart: heart, Diamond: diamond })],
       named({ Hexagon: hexagon, Arrow: arrow, Triangle: solid(TRIANGLE, 'second'), Cross: cross, Moon: moon }),
-      [small('Small triangle', outline(TRIANGLE, 'second')), ...named({ Drop: drop, Coil: coil, Square: solid(SQUARE, 'orange'), Bolt: bolt })],
+      [small('Small triangle', outline(TRIANGLE, 'second')), ...named({ Drop: drop, Logo: LOGO, Square: solid(SQUARE, 'orange'), Bolt: bolt })],
       named({ Pentagon: pentagon, Octagon: octagon, Kite: kite, Trapezoid: trapezoid, Sun: sun }),
       named({ Dome: dome, Hourglass: hourglass, Sparkle: sparkle, Slant: slant, Eye: eye }),
     ],

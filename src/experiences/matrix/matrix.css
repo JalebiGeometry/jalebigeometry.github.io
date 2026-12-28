@@ -56,8 +56,10 @@
   color: var(--text);
 }
 .mx-choice:hover, .mx-choice[aria-expanded="true"] { border-style: solid; }
+/* Locked: it only shows where the second one goes */
+.mx-choice:disabled { border-color: transparent; background: none; cursor: default; }
 .mx-choice svg { display: block; width: 84px; height: 84px; margin: 0 auto; }
-.mx-choice > svg:last-child { position: absolute; bottom: 4px; left: 50%; width: 22px; height: 22px; margin-left: -11px; }
+.mx-choice > svg + svg { position: absolute; bottom: 4px; left: 50%; width: 22px; height: 22px; margin-left: -11px; }
 .mx-picker {
   position: absolute;
   z-index: 2;
@@ -84,10 +86,18 @@
 .mx-packs button[aria-pressed="true"] { border-color: var(--orange); }
 .mx-packs svg { width: 36px; height: 36px; }
 
+/* The lock sits between the two unit vectors */
+.mx-lock { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--muted); }
+.mx-lock:hover { border-color: var(--edge); }
+.mx-lock[aria-pressed="true"] { border-color: var(--orange); color: var(--accent); }
+.mx-lock .icon { width: 22px; height: 22px; }
+.mx-picture .mx-lock { position: absolute; top: 40px; left: 50%; margin-left: -22px; }
+
 /* Numbers */
-.mx-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mx-numbers { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; }
 .mx-numbers > p { display: grid; justify-items: center; align-content: end; gap: 4px; color: var(--mx-colour); font: 600 16px/24px var(--head); text-align: center; }
 .mx-numbers > p svg { width: 32px; height: 32px; }
+.mx-numbers > .mx-lock { align-self: end; }
 .mx-numbers > .mx-range { grid-column: 1 / -1; color: var(--muted); font: 400 14px/20px var(--mono); }
 .mx-matrix { grid-column: 1 / -1; }
 .mx-entry { display: grid; border-radius: 8px; background: var(--surface); }
@@ -99,6 +109,9 @@
 .mx-entry button:focus-visible { outline-offset: -3px; }
 .mx-entry button:disabled { opacity: .3; }
 .mx-entry svg { width: 24px; height: 24px; }
+.mx-entry.follows { background: none; }
+.mx-entry.follows button { visibility: hidden; }
+.mx-entry.follows input { border-color: transparent; background: none; opacity: 1; -webkit-text-fill-color: currentColor; }
 
 /* Export */
 .mx-dialog {
@@ -140,7 +153,8 @@
   .shell { grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 0 16px 8px; }
   .shell h1 { font-size: 18px; line-height: 28px; }
   .shell .serial { font-size: 16px; line-height: 28px; }
-  .shell p { display: none; }
+  .shell p { font-size: 15px; line-height: 22px; }
+  .item-title button { width: 36px; height: 36px; }
   .shell .tabs { grid-column: 1 / -1; margin-top: 8px; }
   .shell .tabs a { min-width: 0; padding: 8px; }
   .mx { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding: 0 16px 12px; }
@@ -151,14 +165,17 @@
   .mx-export { grid-column: 1 / -1; padding: 8px 16px; }
 
   .mx-panel { position: relative; grid-template-columns: auto auto; justify-content: center; gap: 16px; }
-  .mx-picture-wrap { position: static; width: 190px; }
+  .mx-picture-wrap { position: static; width: 204px; }
+  .mx-lock { width: 36px; height: 36px; }
+  .mx-lock .icon { width: 18px; height: 18px; }
+  .mx-picture .mx-lock { top: 14px; margin-left: -18px; }
   .mx-picture { padding: 8px 16px; }
   .mx-picture > div { grid-template-columns: 1fr; gap: 0; }
   .mx-picture > div > svg { width: 48px; height: 48px; }
   .mx-down { width: 18px; height: 18px; }
   .mx-choice { height: 72px; padding: 0 0 10px; }
   .mx-choice svg { width: 54px; height: 54px; }
-  .mx-choice > svg:last-child { bottom: 1px; width: 18px; height: 18px; margin-left: -9px; }
+  .mx-choice > svg + svg { bottom: 1px; width: 18px; height: 18px; margin-left: -9px; }
   .mx-picker { top: auto; bottom: calc(100% + 8px); width: min(100%, 320px); margin: 0 auto; }
   .mx-packs { grid-template-columns: 1fr; align-content: center; }
   .mx-packs button { justify-content: start; gap: 6px; padding: 0 8px; font-size: 13px; line-height: 20px; }

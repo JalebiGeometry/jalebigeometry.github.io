@@ -22,6 +22,8 @@ Why the Jalebi Geometry site is the way it is: one short record for each decisio
 | [0016](0016-app-bar-and-settings.md) | Keep a short app bar, with one place for settings | Icons, order, menu, Settings | Accepted |
 | [0017](0017-carnatic-music.md) | Generate Carnatic music for exported videos | Instruments, raga, no recordings | Accepted |
 | [0018](0018-volume.md) | Offer one volume, and one for each instrument on request | Shared slider, starts at 25 | Accepted |
+| [0019](0019-one-input-at-a-time.md) | Start with one thing to move | The lock between the unit vectors | Accepted |
+| [0020](0020-text-on-request-and-logo-at-the-origin.md) | Show explanations on request, and the logo at the origin | Item pages | Accepted |
 
 ## Who decided
 

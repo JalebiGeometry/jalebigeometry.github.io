@@ -1,5 +1,5 @@
 import type { View } from '../../site';
-import { residentAt, type Character, type Pack } from './characters';
+import { LOGO, residentAt, type Character, type Pack } from './characters';
 import { IDENTITY, apply, format, invert, warpFor, type Matrix, type Point } from './math';
 import type { Theme } from './theme';
 
@@ -123,6 +123,12 @@ export function drawScene(ctx: CanvasRenderingContext2D, frame: Frame, theme: Th
   ctx.restore();
 }
 
+/** The logo at the centre of space. It never moves or stretches. */
+function drawLogo(ctx: CanvasRenderingContext2D, theme: Theme, unit: number, at: Place, size = 1) {
+  const { x, y } = at({ x: 0, y: 0 });
+  drawCharacter(ctx, LOGO, theme, x, y, (unit / 80) * size);
+}
+
 /** Tints the tile between the two unit vectors, to show what happens to one piece of space. */
 function tintTile(ctx: CanvasRenderingContext2D, theme: Theme, matrix: Matrix, at: Place) {
   ctx.beginPath();
@@ -219,7 +225,7 @@ function drawResidents(ctx: CanvasRenderingContext2D, theme: Theme, { matrix, ta
     const reach = distance - (edge + 3) / 80;
     if (reach > 0.12) drawArrow(ctx, at({ x: 0, y: 0 }), at({ x: (spot.x / distance) * reach, y: (spot.y / distance) * reach }), colour, 6 * k);
   }
-  place({ x: 0, y: 0 });
+  drawLogo(ctx, theme, unit, at);
   for (const { p, spot } of leads) place(p, spot, leadWarp, lead);
 }
 
@@ -269,6 +275,7 @@ function drawAxesAndVectors(ctx: CanvasRenderingContext2D, { width, height, x: m
   }
   ctx.globalAlpha = 1;
   for (const { rest, colour } of vectors) drawArrow(ctx, origin, at(apply(matrix, rest)), colour, unit / 12);
+  drawLogo(ctx, theme, unit, at, 0.8);
 
   // Each tip carries its own column of the matrix.
   const tall = small * 1.8;

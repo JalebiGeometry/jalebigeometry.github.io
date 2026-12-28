@@ -4,7 +4,7 @@ const UNIT = 80;
 const cells = [
   ['mouse', 'kitten', 'bear'],
   ['owl', 'hen', 'dog'],
-  ['penguin', 'tortoise', 'cat'],
+  ['penguin', 'logo', 'cat'],
 ] as const;
 
 export function MatrixThumb() {
