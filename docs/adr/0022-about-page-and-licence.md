@@ -12,7 +12,7 @@ The owner wrote down what Jalebi Geometry stands for: free, open source, without
 
 - An About page at `/about`, linked from the app bar and the menu. The landing page stays as it is.
 - Six collapsed questions at the end, only about things the page does not say above them.
-- The code is under the MIT licence. The name and logo are reserved, in `public/logo/LICENSE.txt`. Exported videos are free to share, with the name and logo in them, without asking or giving credit.
+- The code is under the MIT licence. Exported videos are free to share, with the name and logo in them, without asking or giving credit.
 
 ## Reasons
 
@@ -24,6 +24,7 @@ The owner wrote down what Jalebi Geometry stands for: free, open source, without
 ## Alternatives
 
 - GPL, which would make others share their changes too.
+- Reserving the name and logo. The owner tried it and dropped it, because it felt negative.
 - Comparing startups with employees. It could put off students and teachers, so the page speaks of framing problems.
 - “Vibe coded”, “foolish” and “greedy”, which lose their charm in translation.
 
@@ -31,5 +32,5 @@ The owner wrote down what Jalebi Geometry stands for: free, open source, without
 
 - Adding analytics, ads or accounts would break a promise made on this page.
 - Email addresses that people send for release news may be used for nothing else.
-- A changed copy of the site needs its own name and logo.
+- The licence covers the logo files too, so others may reuse them.
 - When native speakers have checked the translations, the last answer has to change.
