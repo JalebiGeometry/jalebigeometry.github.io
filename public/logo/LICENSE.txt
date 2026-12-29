@@ -1,0 +1,9 @@
+Copyright (c) 2026 Jalebi Geometry. All rights reserved.
+
+The name "Jalebi Geometry" and its logo, in these files and wherever else they
+appear in this repository, are not covered by the MIT licence of the code.
+Please don't use them for another project or product, or in a changed copy of
+this site.
+
+You may share videos exported from https://jalebigeometry.in with the name and
+logo in them, from your own account and without asking.

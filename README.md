@@ -51,7 +51,7 @@ Every language has its own addresses, such as `/ta/catalog/matrix`. English has 
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License. Exported videos are free to share, without asking or giving credit.
+The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License. The name Jalebi Geometry and the logo are [reserved](public/logo/LICENSE.txt), so replace them in your own version. Exported videos are free to share with the name and logo in them, without asking or giving credit.
 
 ## Publishing
 

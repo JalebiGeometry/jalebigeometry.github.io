@@ -314,7 +314,7 @@ nav a { text-decoration: none; }
 .questions summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -6px 6px 0 0; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .questions [open] > summary::after { margin-top: 6px; transform: rotate(225deg); }
 .questions summary:hover { color: var(--accent); }
-.questions details p { padding-bottom: 24px; }
+.questions details p { padding-bottom: 24px; overflow-wrap: anywhere; }
 .questions .button { margin-top: 40px; }
 .questions .address { margin-top: 16px; font-size: 16px; user-select: all; overflow-wrap: anywhere; }
 .about .made-in { max-width: none; padding: 96px var(--gutter) 0; font: 600 20px/32px var(--head); text-align: center; text-wrap: balance; }

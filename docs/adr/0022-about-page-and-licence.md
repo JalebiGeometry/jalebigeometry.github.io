@@ -11,14 +11,15 @@ The owner wrote down what Jalebi Geometry stands for: free, open source, without
 ## Decision
 
 - An About page at `/about`, linked from the app bar and the menu. The landing page stays as it is.
-- Five collapsed questions at the end, only about things the page does not say above them.
-- The code is under the MIT licence. Exported videos are free to share, without asking or giving credit.
+- Six collapsed questions at the end, only about things the page does not say above them.
+- The code is under the MIT licence. The name and logo are reserved, in `public/logo/LICENSE.txt`. Exported videos are free to share, with the name and logo in them, without asking or giving credit.
 
 ## Reasons
 
 - The landing page works because people move something before they read. See [0006](0006-landing-page.md).
 - “We don’t track you” is a promise the site can keep. “No telemetry” is not, because GitHub hosts it and may log visits.
-- The page says plainly that AI helps build the site, that a person reviews every piece, and that no native speaker has checked the translations.
+- The page says plainly that AI helps build the site, that a person reviews every piece, and that the translations are AI-generated. The owner asked for corrections to come by email.
+- Shared videos carry the name and logo, which helps more people find the site.
 
 ## Alternatives
 
@@ -30,4 +31,5 @@ The owner wrote down what Jalebi Geometry stands for: free, open source, without
 
 - Adding analytics, ads or accounts would break a promise made on this page.
 - Email addresses that people send for release news may be used for nothing else.
+- A changed copy of the site needs its own name and logo.
 - When native speakers have checked the translations, the last answer has to change.

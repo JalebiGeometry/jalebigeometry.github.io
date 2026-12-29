@@ -15,6 +15,7 @@ export function About() {
     [t.offlineQ, t.offlineA],
     [t.nextQ, t.nextA],
     [t.aiQ, t.aiA],
+    [t.translationsQ, t.translationsA],
   ];
   return (
     <div className="about">
