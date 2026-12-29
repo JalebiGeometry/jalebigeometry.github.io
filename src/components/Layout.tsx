@@ -33,6 +33,7 @@ export function Layout() {
         <nav aria-label="Jalebi Geometry">
           <NavLink to="/" end>{t.philosophy}</NavLink>
           <NavLink to="/catalog">{t.catalog}</NavLink>
+          <NavLink to="/about">{t.aboutPage}</NavLink>
         </nav>
         <div className="tools">
           <Settings />

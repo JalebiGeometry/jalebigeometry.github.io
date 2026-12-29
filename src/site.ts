@@ -10,6 +10,8 @@ export const FEEDBACK_EMAIL = 'hello@jalebigeometry.in';
 
 export const INSTAGRAM_URL = 'https://www.instagram.com/jalebigeometry';
 
+export const REPOSITORY_URL = 'https://github.com/jalebigeometry/jalebigeometry.github.io';
+
 /** Every item has two tabs: "feel" shows the idea with pictures, "numbers" with values. */
 export type View = 'feel' | 'numbers';
 
@@ -74,6 +76,13 @@ export const catalogPage: PageMeta = {
   image: 'catalog',
 };
 
+export const aboutPage: PageMeta = {
+  path: '/about',
+  title: (t) => `${t.aboutPage} | ${NAME}`,
+  description: (t) => t.aboutLead,
+  image: 'home',
+};
+
 export const itemPage = (item: CatalogItem): PageMeta => ({
   path: `/catalog/${item.slug}`,
   title: (t) => `${t[item.title]} | ${NAME}`,
@@ -81,4 +90,4 @@ export const itemPage = (item: CatalogItem): PageMeta => ({
   image: item.slug,
 });
 
-export const pages: PageMeta[] = [homePage, catalogPage, ...catalog.map(itemPage)];
+export const pages: PageMeta[] = [homePage, catalogPage, aboutPage, ...catalog.map(itemPage)];
