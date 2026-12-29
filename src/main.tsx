@@ -7,6 +7,7 @@ import { language, loadStrings } from './i18n';
 import { baseOf, languages, splitPath } from './i18n/languages';
 import { keepForOffline } from './lib/keepForOffline';
 import { getSettings, getTheme } from './lib/settings';
+import { About } from './pages/About';
 import { Catalog } from './pages/Catalog';
 import { Experience } from './pages/Experience';
 import { Home } from './pages/Home';
@@ -32,6 +33,7 @@ async function start() {
       errorElement: <Problem />,
       children: [
         { path: '/', element: <Home /> },
+        { path: '/about', element: <About /> },
         { path: '/catalog', element: <Catalog /> },
         { path: '/catalog/:slug', element: <Experience />, errorElement: <Problem /> },
         { path: '*', element: <NotFound /> },

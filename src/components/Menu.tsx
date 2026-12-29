@@ -19,6 +19,7 @@ export function Menu() {
         <nav aria-label={t.menu}>
           <Link to="/" onClick={hide}>{t.philosophy}</Link>
           <Link to="/catalog" onClick={hide}>{t.catalog}</Link>
+          <Link to="/about" onClick={hide}>{t.aboutPage}</Link>
           <MailLink>{t.thoughts}</MailLink>
           <button type="button" onClick={openSettings}><Icon name="settings" />{t.settings}</button>
         </nav>

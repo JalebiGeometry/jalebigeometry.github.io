@@ -25,6 +25,7 @@ Why the Jalebi Geometry site is the way it is: one short record for each decisio
 | [0019](0019-one-input-at-a-time.md) | Start with one thing to move | The lock between the unit vectors | Accepted |
 | [0020](0020-text-on-request-and-logo-at-the-origin.md) | Show explanations on request, and the logo at the origin | Item pages | Accepted, text changed by [0021](0021-explain-the-idea-and-name-the-tabs-by-it.md) |
 | [0021](0021-explain-the-idea-and-name-the-tabs-by-it.md) | Explain the idea, not the controls | Tab names and description | Accepted |
+| [0022](0022-about-page-and-licence.md) | Say what the project stands for on an About page, and license the code under MIT | About page, FAQ, licence | Accepted |
 
 ## Who decided
 

@@ -284,6 +284,42 @@ nav a { text-decoration: none; }
 .next:hover .button { background: var(--text); border-color: var(--text); color: var(--bg); }
 .share .address { margin: 16px 0 0; font-size: 16px; user-select: all; overflow-wrap: anywhere; }
 
+/* About */
+.about h2 { font-size: clamp(24px, 2.4vw, 32px); }
+.about p { max-width: 60ch; }
+.about section { padding: 96px var(--gutter); }
+.about .about-lead { position: relative; display: grid; align-items: center; min-height: min(640px, 100svh - var(--top)); overflow: hidden; }
+.about-lead svg { position: absolute; top: 50%; right: -6vw; width: min(48vw, 760px); transform: translateY(-50%); fill: none; stroke-linejoin: round; }
+.about-lead path { vector-effect: non-scaling-stroke; }
+.about-lead > div { position: relative; width: min(50vw, 680px); }
+.about-lead h1 { font-size: clamp(36px, 5vw, 72px); }
+.about-lead p { margin-top: 32px; font-size: 20px; }
+.promises, .beliefs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px; }
+.promises { background: var(--surface); }
+.beliefs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.promises p, .beliefs p { margin-top: 16px; }
+.promises a { display: inline-block; margin-top: 8px; padding: 6px 0; color: var(--accent); font: 600 16px/32px var(--head); }
+.own { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: end; background: var(--orange); color: var(--charcoal); }
+.about .own h2 { font-size: clamp(36px, 5vw, 72px); }
+.own h2 span { display: inline-block; }
+:root:is(:lang(ta), :lang(ml), :lang(te), :lang(kn)) .own h2 { font-size: clamp(26px, 3.6vw, 52px); }
+.own p { margin-bottom: 32px; font-size: 20px; }
+.own .button { border-color: var(--charcoal); background: var(--charcoal); color: var(--white); }
+.own .button:hover { border-color: var(--white); background: var(--white); color: var(--charcoal); }
+.own :focus-visible { outline-color: var(--charcoal); }
+.questions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px 64px; background: var(--surface); }
+.questions details { border-bottom: 1px solid var(--line); }
+.questions summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px 0; font: 600 20px/32px var(--head); letter-spacing: var(--close); list-style: none; cursor: pointer; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -6px 6px 0 0; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.questions [open] > summary::after { margin-top: 6px; transform: rotate(225deg); }
+.questions summary:hover { color: var(--accent); }
+.questions details p { padding-bottom: 24px; overflow-wrap: anywhere; }
+.questions .button { margin-top: 40px; }
+.questions .address { margin-top: 16px; font-size: 16px; user-select: all; overflow-wrap: anywhere; }
+.about .made-in { max-width: none; padding: 96px var(--gutter) 0; font: 600 20px/32px var(--head); text-align: center; text-wrap: balance; }
+main:has(.about) + footer { padding-top: 40px; }
+
 /* Catalog */
 .catalog { padding: 48px var(--gutter) 96px; }
 .catalog search { position: relative; display: block; max-width: 720px; margin-top: 40px; }
@@ -388,6 +424,16 @@ footer img { height: auto; }
   .argument { margin-top: 32px; font-size: 18px; }
   .real-life { padding-block: 64px; }
   .tree-shadow svg { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); }
+  .about section { padding-block: 64px; }
+  .about .about-lead { display: block; min-height: 0; padding-top: 24px; }
+  .about-lead svg { position: static; display: block; width: min(64vw, 320px); margin: 0 auto 32px; transform: none; }
+  .about-lead > div { width: 100%; }
+  .about-lead p { margin-top: 24px; font-size: 18px; }
+  .promises, .beliefs, .own, .questions { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .own, .questions { gap: 24px; }
+  .own p { font-size: 18px; }
+  .questions summary { font-size: 18px; line-height: 28px; }
+  .about .made-in { padding-top: 64px; }
   .catalog { padding-block: 32px 64px; }
   .catalog search { margin-top: 24px; }
   .catalog input { font-size: 16px; padding-right: 12px; }

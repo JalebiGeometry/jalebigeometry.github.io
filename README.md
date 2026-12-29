@@ -49,6 +49,10 @@ Every language has its own addresses, such as `/ta/catalog/matrix`. English has 
 
 `/catalog/matrix?mode=animal&m=0,2,-2,0` holds what is chosen. `mode` is `animal`, `shape` or `number`, and `m` is the matrix, column by column.
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts keep their own, the SIL Open Font License. Exported videos are free to share with the name and logo in them, without asking or giving credit.
+
 ## Publishing
 
 Every push to `main` builds and deploys through `.github/workflows/site.yml`. In the repository's Pages settings the source must be **GitHub Actions**, with `jalebigeometry.in` as the custom domain.
